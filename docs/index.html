@@ -49,6 +49,26 @@
 #caseEdit input,
 #caseEdit select {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+#caseEdit {
+  overflow-wrap: anywhere;
+}
+#caseEdit label {
+  white-space: normal;
+}
+#caseEdit textarea {
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  #caseEdit {
+    padding: 16px;
+  }
+  #caseEdit select {
+    font-size: 12px;
+  }
 }
 #caseCards {
   margin: 15px 0;
@@ -623,6 +643,36 @@ dialog pre {
   #sample,
   #reset {
     padding: 7px 5px;
+  }
+}
+
+@media (max-width: 430px) {
+  header nav {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+    gap: 6px;
+  }
+  header nav .brand {
+    flex-basis: 100%;
+    font-size: 19px;
+  }
+  header nav .spacer {
+    display: none;
+  }
+  #lang {
+    white-space: nowrap;
+  }
+  #reset {
+    margin-left: auto;
+  }
+  #sample,
+  #reset {
+    padding: 7px 9px;
+  }
+  .tabs button {
+    min-width: 0;
   }
 }
 
