@@ -1,0 +1,16 @@
+{
+  "before": [
+    "billing",
+    "{\"label\":\"bug\"}",
+    "Not clear",
+    "{\"label\":\"billing\"}",
+    ""
+  ],
+  "after": [
+    "{\"label\":\"billing\"}",
+    "{\"label\":\"bug\"}",
+    "{\"label\":\"other\"}",
+    "{\"label\":\"billing\"}",
+    "{\"label\":\"other\"}"
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+.promptbraid/
+*.pbrun/
+.DS_Store
+*.tgz
+.env*
+coverage/
+*.local.*
+/demo.svg
+/sidecheck.html
+/prefix-report.json

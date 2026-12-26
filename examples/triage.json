@@ -1,0 +1,86 @@
+{
+  "title": "Support triage",
+  "prompt": "Classify this ticket as billing, bug or other.\nClassify this ticket as billing, bug or other.\n{{ticket}}",
+  "settings": {
+    "type": "extraction",
+    "format": "Return only a JSON object with one key, \"label\". No commentary.",
+    "fallback": "Use the label \"other\" if no issue is clear."
+  },
+  "cases": [
+    {
+      "name": "Duplicate invoice",
+      "split": "train",
+      "vars": {
+        "ticket": "My card was charged twice."
+      },
+      "check": {
+        "exactKeys": [
+          "label"
+        ],
+        "jsonValues": {
+          "label": "billing"
+        }
+      }
+    },
+    {
+      "name": "Crash report",
+      "split": "train",
+      "vars": {
+        "ticket": "The app crashes when I attach a photo."
+      },
+      "check": {
+        "exactKeys": [
+          "label"
+        ],
+        "jsonValues": {
+          "label": "bug"
+        }
+      }
+    },
+    {
+      "name": "Unclear request",
+      "split": "train",
+      "vars": {
+        "ticket": "Could someone call me?"
+      },
+      "check": {
+        "exactKeys": [
+          "label"
+        ],
+        "jsonValues": {
+          "label": "other"
+        }
+      }
+    },
+    {
+      "name": "Refund request",
+      "split": "holdout",
+      "vars": {
+        "ticket": "Please refund my annual subscription."
+      },
+      "check": {
+        "exactKeys": [
+          "label"
+        ],
+        "jsonValues": {
+          "label": "billing"
+        }
+      }
+    },
+    {
+      "name": "Empty message",
+      "split": "holdout",
+      "vars": {
+        "ticket": ""
+      },
+      "check": {
+        "exactKeys": [
+          "label"
+        ],
+        "jsonValues": {
+          "label": "other"
+        }
+      }
+    }
+  ]
+}

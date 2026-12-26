@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PromptBraid · Rewrite and test prompts</title>
+    <style>
+      /* css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 38 38">
+            <path d="M5 7c16 0 12 24 28 24M5 19h28M5 31C21 31 17 7 33 7" />
+          </svg>
+          PromptBraid
+        </div>
+        <div class="spacer"></div>
+        <button class="plain" id="cli">CLI</button>
+        <button class="plain" id="lang">中文</button>
+        <button id="sample" data-zh="加载示例">Load sample</button>
+        <button class="dark" id="reset" data-zh="新建">New prompt</button>
+      </nav>
+    </header>
+    <main>
+      <div class="tabs" role="group" aria-label="Workspace">
+        <button id="a" aria-pressed="true">
+          <span>1</span>
+          <b data-zh="优化提示词">Rewrite</b>
+        </button>
+        <button id="b" aria-pressed="false">
+          <span>2</span>
+          <b data-zh="测试用例">Test cases</b>
+        </button>
+        <button id="c" aria-pressed="false">
+          <span>3</span>
+          <b data-zh="对比结果">Compare</b>
+        </button>
+        <div class="spacer"></div>
+        <div class="offline" data-zh="离线工作区">Offline workspace</div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div id="rewritePage">
+        <div class="panes">
+          <section>
+            <div class="title">
+              <h2 data-zh="原始提示词">Original prompt</h2>
+              <select id="type" aria-label="Task type">
+                <option value="auto" data-zh="自动识别">Auto detect</option>
+                <option value="general" data-zh="通用">General</option>
+                <option value="coding" data-zh="编程">Coding</option>
+                <option value="extraction" data-zh="提取与分类">Extraction</option>
+                <option value="summary" data-zh="摘要">Summary</option>
+                <option value="translation" data-zh="翻译">Translation</option>
+                <option value="review" data-zh="审查">Review</option>
+              </select>
+            </div>
+            <textarea
+              id="original"
+              placeholder="Describe a task…   {{input}}"
+              aria-label="Original prompt"
+              spellcheck="false"
+            ></textarea>
+            <div class="meta" id="stats"></div>
+            <label for="format" data-zh="输出要求">Output contract</label>
+            <textarea
+              class="small"
+              id="format"
+              placeholder="JSON, Markdown, length, style…"
+              spellcheck="false"
+            ></textarea>
+            <label for="fallback" data-zh="缺少信息时的处理方式">If information is missing</label>
+            <textarea
+              class="small"
+              id="fallback"
+              placeholder="Ask one question, return null…"
+              spellcheck="false"
+            ></textarea>
+            <div class="checks">
+              <label>
+                <input type="checkbox" id="dedupe" checked />
+                <span data-zh="去重复行">Deduplicate</span>
+              </label>
+              <label>
+                <input type="checkbox" id="moveInput" checked />
+                <span data-zh="输入置后">Inputs last</span>
+              </label>
+              <label>
+                <input type="checkbox" id="guidance" checked />
+                <span data-zh="任务指引">Guidance</span>
+              </label>
+            </div>
+          </section>
+          <section class="result">
+            <div class="title">
+              <h2 data-zh="优化草稿">Proposed rewrite</h2>
+              <div class="row">
+                <button id="edit" data-zh="编辑或粘贴">Edit or paste</button>
+                <button id="download" data-zh="保存 .md">Save .md</button>
+              </div>
+            </div>
+            <pre id="candidate"></pre>
+            <div id="changes" class="meta"></div>
+            <div class="row">
+              <button id="copy" class="dark" data-zh="复制提示词">Copy prompt</button>
+              <button id="next" data-zh="添加测试 →">Add tests →</button>
+            </div>
+          </section>
+        </div>
+        <section class="diagnostics">
+          <h2 data-zh="原始提示词检查">Original prompt checks</h2>
+          <div id="flags"></div>
+          <p
+            data-zh="浏览器使用可检查的规则整理提示词。用真实输出验证效果，或用 CLI 接入模型生成更多版本。"
+          >
+            The browser applies transparent rewrite rules. Validate with actual outputs or use the
+            CLI to explore model-generated revisions.
+          </p>
+        </section>
+      </div>
+      <div id="casesPage" hidden>
+        <section>
+          <div class="title">
+            <h2 data-zh="用例集">Case suite</h2>
+            <div class="row">
+              <button id="import" data-zh="导入用例集">Import suite</button>
+              <button id="export" data-zh="导出用例集">Export suite</button>
+            </div>
+          </div>
+          <p
+            data-zh="每行用例提供模板变量、通过条件与分组。train 用于选择版本，holdout 用于最终复核。"
+          >
+            Give each case input variables, checks and a split. Use train for selection and holdout
+            for final verification.
+          </p>
+          <details>
+            <summary data-zh="支持的检查规则">Supported checks</summary>
+            <code>
+              includes, excludes, jsonKeys, exactKeys → ["text"]
+              <br />
+              jsonValues → {"label":"bug"}
+              <br />
+              equals → "text"
+              <br />
+              maxChars → 120
+              <br />
+              paths → [{"path":"/rows/0/score","min":0,"max":1}]
+            </code>
+          </details>
+          <div class="caseTools">
+            <button id="addCase" data-zh="新增用例">Add case</button>
+            <button id="toggleCases" data-zh="编辑 JSON">Edit JSON</button>
+            <label>
+              <span data-zh="迭代轮数">Rounds</span>
+              <input id="rounds" type="number" min="0" max="5" value="2" />
+            </label>
+            <label>
+              <span data-zh="重复次数">Repeats</span>
+              <input id="repeats" type="number" min="1" max="5" value="1" />
+            </label>
+          </div>
+          <div id="estimate" role="status"></div>
+          <div id="caseCards"></div>
+          <textarea id="cases" spellcheck="false" aria-label="Test cases" hidden></textarea>
+          <details>
+            <summary data-zh="复现实验">Reproduce this experiment</summary>
+            <p data-zh="先导出 suite.json。此命令只计算预算。">
+              Export suite.json first. This command estimates the budget only.
+            </p>
+            <pre id="planCommand"></pre>
+          </details>
+          <div class="row">
+            <button id="template" data-zh="按当前变量创建空白用例">
+              Create template from variables
+            </button>
+            <button id="compare" class="dark" data-zh="开始对比 →">Compare outputs →</button>
+          </div>
+        </section>
+      </div>
+      <div id="comparePage" hidden>
+        <section>
+          <div class="title">
+            <h2 data-zh="逐条验证">Evaluate outputs</h2>
+            <div class="row">
+              <button id="answers" data-zh="导入答案">Load answers</button>
+              <button id="saveAnswers" data-zh="导出答案">Save answers</button>
+            </div>
+          </div>
+          <p id="hint"></p>
+          <div class="scores"></div>
+          <div id="table"></div>
+        </section>
+      </div>
+      <div class="reportlink">
+        <button id="report" data-zh="打开 CLI 优化报告">Open CLI optimization report</button>
+      </div>
+      <input type="file" id="file" accept=".json" hidden />
+    </main>
+    <dialog id="caseEdit">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="编辑用例">Edit case</h2>
+      <label for="caseName" data-zh="名称">Case name</label>
+      <input id="caseName" maxlength="140" />
+      <label for="caseSplit" data-zh="分组">Split</label>
+      <select id="caseSplit">
+        <option value="train" data-zh="训练集">Train</option>
+        <option value="holdout" data-zh="保留集">Holdout</option>
+      </select>
+      <div id="caseVars"></div>
+      <label for="rule" data-zh="判定规则">Check</label>
+      <select id="rule">
+        <option value="equals" data-zh="精确文本">Exact text</option>
+        <option value="includes" data-zh="必含字词，每行一个">
+          Required phrases, one per line
+        </option>
+        <option value="jsonValues" data-zh="JSON 字段和值">JSON fields and values</option>
+        <option value="custom" data-zh="自定义检查 JSON">Custom checks JSON</option>
+      </select>
+      <textarea id="ruleValue" spellcheck="false" aria-label="Expected value"></textarea>
+      <p role="alert" id="caseError"></p>
+      <button id="saveCase" class="dark" data-zh="保存用例">Save case</button>
+    </dialog>
+    <dialog id="manual">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="编辑候选提示词">Edit the candidate</h2>
+      <p
+        data-zh="可手动修改，也可以复制改写要求交给常用助手，再把结果粘贴回来。保留原始变量，应用后会清空旧答案。"
+      >
+        Edit directly, or copy a rewrite brief to your assistant and paste the result here. Keep the
+        same variables. Applying clears previous answers.
+      </p>
+      <button id="brief" data-zh="复制改写要求">Copy rewrite brief</button>
+      <textarea id="briefText" aria-label="Rewrite brief" readonly hidden></textarea>
+      <textarea id="proposal" aria-label="Candidate prompt" spellcheck="false"></textarea>
+      <p id="invalid" role="alert"></p>
+      <div class="row">
+        <button id="automatic" data-zh="恢复自动改写">Use automatic rewrite</button>
+        <button id="apply" class="dark" data-zh="使用此候选">Apply candidate</button>
+      </div>
+    </dialog>
+    <dialog id="evaluation">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="模型评测结果">Optimization report</h2>
+      <div id="analysis"></div>
+      <button id="selected" data-zh="保存入选草稿">Save selected draft</button>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="用模型迭代优化">Model-assisted search</h2>
+      <p
+        data-zh="导出用例集为 suite.json，在项目根目录使用 Node.js 20+。下面的预演只计算请求预算。"
+      >
+        Export suite.json. From the project directory with Node.js 20+, preview the request budget.
+      </p>
+      <pre>node cli.js optimize suite.json --rounds 2</pre>
+      <p data-zh="确认端点与调用成本后才添加 --live。以下为本机服务示例，请替换模型名。">
+        Use --live only after reviewing the endpoint and cost. Replace MODEL with one served
+        locally.
+      </p>
+      <pre>
+node cli.js optimize suite.json --live --endpoint http://127.0.0.1:11434/v1/chat/completions --model MODEL --rounds 2 --budget 40 -o report.json</pre
+      >
+      <p
+        data-zh="程序先在训练集筛选没有新增失败的版本，再用保留集验证。报告包含所选提示词，分享前请检查。"
+      >
+        Selection excludes new training failures, then evaluates the locked choice on holdout.
+        Reports contain the selected prompt. Review before sharing.
+      </p>
+    </dialog>
+    <script type="module">
+      /* js */
+    </script>
+  </body>
+</html>

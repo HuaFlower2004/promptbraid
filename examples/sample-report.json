@@ -1,0 +1,160 @@
+{
+  "format": "promptbraid/v1",
+  "calls": 14,
+  "execution": {
+    "fingerprint": "aa51a70bc8de8062c1d993c27e90225423aa3e58c6d7eaa2e95f0eb25d5a02af",
+    "model": null,
+    "attempts": 14,
+    "reused": 0,
+    "started": 14,
+    "successful": 14,
+    "timed": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "withUsage": 0,
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "repeats": 1,
+  "variants": [
+    {
+      "id": "baseline",
+      "bytes": 104,
+      "passed": 0,
+      "total": 3,
+      "regressions": [],
+      "cases": [
+        {
+          "name": "Duplicate invoice",
+          "pass": false,
+          "failed": [
+            "json"
+          ],
+          "failedRuns": 1
+        },
+        {
+          "name": "Crash report",
+          "pass": false,
+          "failed": [
+            "json"
+          ],
+          "failedRuns": 1
+        },
+        {
+          "name": "Unclear request",
+          "pass": false,
+          "failed": [
+            "json"
+          ],
+          "failedRuns": 1
+        }
+      ]
+    },
+    {
+      "id": "structured",
+      "bytes": 363,
+      "passed": 3,
+      "total": 3,
+      "regressions": [],
+      "cases": [
+        {
+          "name": "Duplicate invoice",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        },
+        {
+          "name": "Crash report",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        },
+        {
+          "name": "Unclear request",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        }
+      ]
+    },
+    {
+      "id": "revision-1",
+      "bytes": 114,
+      "passed": 3,
+      "total": 3,
+      "regressions": [],
+      "cases": [
+        {
+          "name": "Duplicate invoice",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        },
+        {
+          "name": "Crash report",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        },
+        {
+          "name": "Unclear request",
+          "pass": true,
+          "failed": [],
+          "failedRuns": 0
+        }
+      ]
+    }
+  ],
+  "rejected": [],
+  "selected": "revision-1",
+  "holdout": {
+    "total": 2,
+    "comparison": {
+      "wins": 2,
+      "losses": 0,
+      "ties": 0,
+      "pending": 0,
+      "paired": 2,
+      "deltaPoints": 100,
+      "exactP": 0.5
+    },
+    "before": 0,
+    "after": 2,
+    "regressions": [],
+    "baseline": [
+      {
+        "name": "Refund request",
+        "pass": false,
+        "failed": [
+          "json"
+        ],
+        "failedRuns": 1
+      },
+      {
+        "name": "Empty message",
+        "pass": false,
+        "failed": [
+          "json"
+        ],
+        "failedRuns": 1
+      }
+    ],
+    "selected": [
+      {
+        "name": "Refund request",
+        "pass": true,
+        "failed": [],
+        "failedRuns": 0
+      },
+      {
+        "name": "Empty message",
+        "pass": true,
+        "failed": [],
+        "failedRuns": 0
+      }
+    ]
+  },
+  "verdict": "review",
+  "prompt": "Return JSON with one \"label\" key. Use billing for payments, bug for errors, other for unclear requests.\n{{ticket}}",
+  "synthetic": true
+}

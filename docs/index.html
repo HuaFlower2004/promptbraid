@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PromptBraid · Rewrite and test prompts</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+.caseTools,
+.caseLine {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.caseTools {
+  margin: 18px 0;
+}
+.caseTools label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.caseTools input,
+#caseName {
+  appearance: auto;
+  border: 1px solid #cbc6dd;
+  border-radius: 8px;
+  font: inherit;
+  width: 70px;
+  height: auto;
+  padding: 7px 9px;
+}
+#caseName {
+  width: 100%;
+}
+#caseEdit textarea {
+  margin: 10px 0;
+  font-size: 14px;
+  min-height: 78px;
+}
+#caseEdit input,
+#caseEdit select {
+  margin: 0;
+}
+#caseCards {
+  margin: 15px 0;
+}
+.caseLine {
+  padding: 13px 0;
+  border-bottom: 1px solid #dedbe6;
+}
+.caseLine b {
+  min-width: 140px;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.caseLine small {
+  flex: 1;
+  font: 13px var(--mono);
+  color: #5e6170;
+}
+.caseLine span {
+  color: #5c45b9;
+  font-size: 13px;
+  width: 68px;
+}
+.caseLine button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+#estimate {
+  background: #efeaff;
+  color: #52389b;
+  border-radius: 9px;
+  padding: 13px 15px;
+  font-weight: 550;
+}
+#estimate.warning,
+#caseError {
+  color: #a63618;
+}
+#casesPage details {
+  margin: 12px 0;
+}
+@media (max-width: 640px) {
+  .caseLine small {
+    width: 100%;
+    flex: none;
+  }
+  .caseLine button {
+    flex: 1;
+  }
+  .caseTools label {
+    font-size: 12px;
+  }
+}
+.reportlink {
+  margin: 17px 0;
+  text-align: right;
+}
+#proposal {
+  height: 36vh;
+  margin: 14px 0;
+}
+#manual p {
+  margin: 12px 0;
+}
+#manual #invalid {
+  color: #af3425;
+}
+#briefText {
+  margin-top: 12px;
+  height: 96px;
+}
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+  opacity: 0.6;
+}
+#analysis {
+  overflow-wrap: anywhere;
+}
+#analysis .variant {
+  margin: 14px 0;
+  padding: 13px;
+  border-radius: 9px;
+  background: #f5f3fc;
+}
+#analysis meter {
+  accent-color: #6545ce;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 5px 0;
+}
+#analysis .verdict {
+  font-weight: 600;
+  padding: 10px 0;
+}
+:root {
+  --paper: #f6f5f9;
+  --ink: #221f30;
+  --gray: #706b81;
+  --purple: #6545ce;
+  --line: #dfdce8;
+  --mono: Consolas, Menlo, monospace;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0;
+  font:
+    15px/1.6 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+nav,
+main {
+  margin: auto;
+  width: min(1130px, 93%);
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+.brand,
+.tabs,
+.tabs button,
+.title,
+.row,
+.checks,
+.checks label,
+.meta,
+.scores,
+.caseHeader {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+nav {
+  height: 74px;
+}
+.spacer {
+  flex: 1;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -1.1px;
+}
+svg {
+  stroke: #7046de;
+  fill: none;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  width: 37px;
+  height: 37px;
+  transform: rotate(-14deg);
+}
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  font-weight: 650;
+}
+p {
+  color: var(--gray);
+  font-size: 14px;
+}
+button,
+select {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  font:
+    600 14px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: inherit;
+  background: white;
+  padding: 10px 15px;
+}
+button:hover,
+select:hover {
+  background: #f3f1fb;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.dark {
+  background: var(--purple);
+  color: white;
+  border-color: transparent;
+}
+button.dark:hover {
+  background: #4e31b6;
+}
+.plain {
+  background: none;
+  border-color: transparent;
+  color: var(--gray);
+  padding: 9px;
+}
+.tabs {
+  margin: 25px 0 22px;
+  gap: 13px;
+}
+.tabs button {
+  border-color: transparent;
+  background: none;
+  color: var(--gray);
+  gap: 9px;
+  font-size: 15px;
+}
+.tabs b {
+  font-weight: 600;
+}
+.tabs [aria-pressed='true'] {
+  background: #e9e3ff;
+  color: #5835c6;
+}
+.tabs span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font: 600 13px var(--mono);
+  background: #e5e2eb;
+  border-radius: 50%;
+}
+.tabs [aria-pressed='true'] span {
+  color: white;
+  background: var(--purple);
+}
+.offline {
+  color: #665f78;
+  font-size: 13px;
+}
+.offline:before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #31a57d;
+  margin-right: 8px;
+}
+.panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+section {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 23px 25px;
+  background: white;
+  min-width: 0;
+  box-shadow: 0 2px 5px #19172a03;
+}
+.title {
+  justify-content: space-between;
+  margin-bottom: 17px;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.title button,
+.title select {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+textarea,
+pre {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 15px;
+  font: 15px/1.6 var(--mono);
+  display: block;
+  color: inherit;
+  resize: vertical;
+  background: #fdfdff;
+}
+textarea::placeholder {
+  color: #958fa6;
+}
+#original {
+  min-height: 138px;
+}
+:focus-visible {
+  outline: 3px solid #b7a6ff;
+  outline-offset: 2px;
+}
+.meta {
+  font: 13px var(--mono);
+  color: var(--gray);
+  flex-wrap: wrap;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 17px 0 7px;
+}
+.small {
+  min-height: 73px;
+  font:
+    14px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  resize: none;
+}
+.checks {
+  flex-wrap: wrap;
+  gap: 9px 18px;
+  margin-top: 20px;
+}
+.checks label {
+  margin: 0;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--purple);
+}
+.result {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #fff, #faf8ff);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+#candidate {
+  margin: 0;
+  flex: 1;
+  padding: 18px 21px;
+  border-color: #ddd5fa;
+  background: #f4f1ff;
+  color: #322c48;
+  min-height: 330px;
+  max-height: 550px;
+  overflow: auto;
+}
+#candidate strong {
+  color: #6134cd;
+}
+#changes {
+  margin: 14px 0 18px;
+}
+.result .row button {
+  flex: 1;
+}
+.diagnostics {
+  margin-top: 18px;
+}
+#flags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#flags span {
+  background: #fff2d8;
+  border-radius: 7px;
+  color: #875307;
+  font-size: 13px;
+  padding: 5px 10px;
+}
+#flags span.ok {
+  background: #dbf5eb;
+  color: #155e48;
+}
+main {
+  padding-bottom: 35px;
+}
+#notice {
+  border: 1px solid #d0c1fc;
+  background: #f1edff;
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  color: #52389b;
+  overflow-wrap: anywhere;
+}
+#cases {
+  height: 46vh;
+  margin: 17px 0;
+}
+details {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #685994;
+}
+summary {
+  cursor: pointer;
+}
+code {
+  font: 14px/1.6 var(--mono);
+}
+.scores {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.scores span {
+  padding: 10px 15px;
+  background: #f2effe;
+  border-radius: 9px;
+  color: #5435af;
+  font-weight: 600;
+}
+.case {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.caseHeader {
+  margin-bottom: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.caseHeader span {
+  font: 13px var(--mono);
+  color: var(--gray);
+}
+.case textarea {
+  font-size: 14px;
+  margin: 8px 0;
+  min-height: 84px;
+}
+.case label {
+  margin: 0;
+}
+.outcome {
+  color: #696578;
+  font: 14px var(--mono);
+}
+.outcome.pass {
+  color: #157859;
+}
+.outcome.fail {
+  color: #ba4528;
+}
+dialog {
+  width: min(94%, 590px);
+  border-radius: 16px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #211f3888;
+}
+dialog form {
+  float: right;
+}
+dialog p {
+  margin-top: 18px;
+}
+dialog pre {
+  font-size: 14px;
+  background: #f5f1ff;
+  color: #543797;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .panes {
+    grid-template-columns: 1fr;
+  }
+  .offline {
+    display: none;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .tabs button {
+    padding: 10px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .case .panes {
+    gap: 9px;
+  }
+}
+@media (max-width: 600px) {
+  nav {
+    gap: 5px;
+    height: 62px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  button,
+  .plain,
+  .title button,
+  .title select {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .tabs {
+    justify-content: space-between;
+    margin: 17px 0;
+  }
+  .tabs .spacer {
+    display: none;
+  }
+  .tabs button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px;
+  }
+  .tabs span {
+    width: 17px;
+    height: 17px;
+    font-size: 11px;
+  }
+  section {
+    padding: 16px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  textarea,
+  pre {
+    font-size: 14px;
+  }
+  #candidate {
+    padding: 12px;
+  }
+  .checks {
+    gap: 7px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  #cli {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  .tabs span {
+    display: none;
+  }
+  .brand {
+    letter-spacing: -0.8px;
+  }
+  .brand svg {
+    width: 21px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .plain,
+  #sample,
+  #reset {
+    padding: 7px 5px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 38 38">
+            <path d="M5 7c16 0 12 24 28 24M5 19h28M5 31C21 31 17 7 33 7" />
+          </svg>
+          PromptBraid
+        </div>
+        <div class="spacer"></div>
+        <button class="plain" id="cli">CLI</button>
+        <button class="plain" id="lang">中文</button>
+        <button id="sample" data-zh="加载示例">Load sample</button>
+        <button class="dark" id="reset" data-zh="新建">New prompt</button>
+      </nav>
+    </header>
+    <main>
+      <div class="tabs" role="group" aria-label="Workspace">
+        <button id="a" aria-pressed="true">
+          <span>1</span>
+          <b data-zh="优化提示词">Rewrite</b>
+        </button>
+        <button id="b" aria-pressed="false">
+          <span>2</span>
+          <b data-zh="测试用例">Test cases</b>
+        </button>
+        <button id="c" aria-pressed="false">
+          <span>3</span>
+          <b data-zh="对比结果">Compare</b>
+        </button>
+        <div class="spacer"></div>
+        <div class="offline" data-zh="离线工作区">Offline workspace</div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div id="rewritePage">
+        <div class="panes">
+          <section>
+            <div class="title">
+              <h2 data-zh="原始提示词">Original prompt</h2>
+              <select id="type" aria-label="Task type">
+                <option value="auto" data-zh="自动识别">Auto detect</option>
+                <option value="general" data-zh="通用">General</option>
+                <option value="coding" data-zh="编程">Coding</option>
+                <option value="extraction" data-zh="提取与分类">Extraction</option>
+                <option value="summary" data-zh="摘要">Summary</option>
+                <option value="translation" data-zh="翻译">Translation</option>
+                <option value="review" data-zh="审查">Review</option>
+              </select>
+            </div>
+            <textarea
+              id="original"
+              placeholder="Describe a task…   {{input}}"
+              aria-label="Original prompt"
+              spellcheck="false"
+            ></textarea>
+            <div class="meta" id="stats"></div>
+            <label for="format" data-zh="输出要求">Output contract</label>
+            <textarea
+              class="small"
+              id="format"
+              placeholder="JSON, Markdown, length, style…"
+              spellcheck="false"
+            ></textarea>
+            <label for="fallback" data-zh="缺少信息时的处理方式">If information is missing</label>
+            <textarea
+              class="small"
+              id="fallback"
+              placeholder="Ask one question, return null…"
+              spellcheck="false"
+            ></textarea>
+            <div class="checks">
+              <label>
+                <input type="checkbox" id="dedupe" checked />
+                <span data-zh="去重复行">Deduplicate</span>
+              </label>
+              <label>
+                <input type="checkbox" id="moveInput" checked />
+                <span data-zh="输入置后">Inputs last</span>
+              </label>
+              <label>
+                <input type="checkbox" id="guidance" checked />
+                <span data-zh="任务指引">Guidance</span>
+              </label>
+            </div>
+          </section>
+          <section class="result">
+            <div class="title">
+              <h2 data-zh="优化草稿">Proposed rewrite</h2>
+              <div class="row">
+                <button id="edit" data-zh="编辑或粘贴">Edit or paste</button>
+                <button id="download" data-zh="保存 .md">Save .md</button>
+              </div>
+            </div>
+            <pre id="candidate"></pre>
+            <div id="changes" class="meta"></div>
+            <div class="row">
+              <button id="copy" class="dark" data-zh="复制提示词">Copy prompt</button>
+              <button id="next" data-zh="添加测试 →">Add tests →</button>
+            </div>
+          </section>
+        </div>
+        <section class="diagnostics">
+          <h2 data-zh="原始提示词检查">Original prompt checks</h2>
+          <div id="flags"></div>
+          <p
+            data-zh="浏览器使用可检查的规则整理提示词。用真实输出验证效果，或用 CLI 接入模型生成更多版本。"
+          >
+            The browser applies transparent rewrite rules. Validate with actual outputs or use the
+            CLI to explore model-generated revisions.
+          </p>
+        </section>
+      </div>
+      <div id="casesPage" hidden>
+        <section>
+          <div class="title">
+            <h2 data-zh="用例集">Case suite</h2>
+            <div class="row">
+              <button id="import" data-zh="导入用例集">Import suite</button>
+              <button id="export" data-zh="导出用例集">Export suite</button>
+            </div>
+          </div>
+          <p
+            data-zh="每行用例提供模板变量、通过条件与分组。train 用于选择版本，holdout 用于最终复核。"
+          >
+            Give each case input variables, checks and a split. Use train for selection and holdout
+            for final verification.
+          </p>
+          <details>
+            <summary data-zh="支持的检查规则">Supported checks</summary>
+            <code>
+              includes, excludes, jsonKeys, exactKeys → ["text"]
+              <br />
+              jsonValues → {"label":"bug"}
+              <br />
+              equals → "text"
+              <br />
+              maxChars → 120
+              <br />
+              paths → [{"path":"/rows/0/score","min":0,"max":1}]
+            </code>
+          </details>
+          <div class="caseTools">
+            <button id="addCase" data-zh="新增用例">Add case</button>
+            <button id="toggleCases" data-zh="编辑 JSON">Edit JSON</button>
+            <label>
+              <span data-zh="迭代轮数">Rounds</span>
+              <input id="rounds" type="number" min="0" max="5" value="2" />
+            </label>
+            <label>
+              <span data-zh="重复次数">Repeats</span>
+              <input id="repeats" type="number" min="1" max="5" value="1" />
+            </label>
+          </div>
+          <div id="estimate" role="status"></div>
+          <div id="caseCards"></div>
+          <textarea id="cases" spellcheck="false" aria-label="Test cases" hidden></textarea>
+          <details>
+            <summary data-zh="复现实验">Reproduce this experiment</summary>
+            <p data-zh="先导出 suite.json。此命令只计算预算。">
+              Export suite.json first. This command estimates the budget only.
+            </p>
+            <pre id="planCommand"></pre>
+          </details>
+          <div class="row">
+            <button id="template" data-zh="按当前变量创建空白用例">
+              Create template from variables
+            </button>
+            <button id="compare" class="dark" data-zh="开始对比 →">Compare outputs →</button>
+          </div>
+        </section>
+      </div>
+      <div id="comparePage" hidden>
+        <section>
+          <div class="title">
+            <h2 data-zh="逐条验证">Evaluate outputs</h2>
+            <div class="row">
+              <button id="answers" data-zh="导入答案">Load answers</button>
+              <button id="saveAnswers" data-zh="导出答案">Save answers</button>
+            </div>
+          </div>
+          <p id="hint"></p>
+          <div class="scores"></div>
+          <div id="table"></div>
+        </section>
+      </div>
+      <div class="reportlink">
+        <button id="report" data-zh="打开 CLI 优化报告">Open CLI optimization report</button>
+      </div>
+      <input type="file" id="file" accept=".json" hidden />
+    </main>
+    <dialog id="caseEdit">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="编辑用例">Edit case</h2>
+      <label for="caseName" data-zh="名称">Case name</label>
+      <input id="caseName" maxlength="140" />
+      <label for="caseSplit" data-zh="分组">Split</label>
+      <select id="caseSplit">
+        <option value="train" data-zh="训练集">Train</option>
+        <option value="holdout" data-zh="保留集">Holdout</option>
+      </select>
+      <div id="caseVars"></div>
+      <label for="rule" data-zh="判定规则">Check</label>
+      <select id="rule">
+        <option value="equals" data-zh="精确文本">Exact text</option>
+        <option value="includes" data-zh="必含字词，每行一个">
+          Required phrases, one per line
+        </option>
+        <option value="jsonValues" data-zh="JSON 字段和值">JSON fields and values</option>
+        <option value="custom" data-zh="自定义检查 JSON">Custom checks JSON</option>
+      </select>
+      <textarea id="ruleValue" spellcheck="false" aria-label="Expected value"></textarea>
+      <p role="alert" id="caseError"></p>
+      <button id="saveCase" class="dark" data-zh="保存用例">Save case</button>
+    </dialog>
+    <dialog id="manual">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="编辑候选提示词">Edit the candidate</h2>
+      <p
+        data-zh="可手动修改，也可以复制改写要求交给常用助手，再把结果粘贴回来。保留原始变量，应用后会清空旧答案。"
+      >
+        Edit directly, or copy a rewrite brief to your assistant and paste the result here. Keep the
+        same variables. Applying clears previous answers.
+      </p>
+      <button id="brief" data-zh="复制改写要求">Copy rewrite brief</button>
+      <textarea id="briefText" aria-label="Rewrite brief" readonly hidden></textarea>
+      <textarea id="proposal" aria-label="Candidate prompt" spellcheck="false"></textarea>
+      <p id="invalid" role="alert"></p>
+      <div class="row">
+        <button id="automatic" data-zh="恢复自动改写">Use automatic rewrite</button>
+        <button id="apply" class="dark" data-zh="使用此候选">Apply candidate</button>
+      </div>
+    </dialog>
+    <dialog id="evaluation">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="模型评测结果">Optimization report</h2>
+      <div id="analysis"></div>
+      <button id="selected" data-zh="保存入选草稿">Save selected draft</button>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="用模型迭代优化">Model-assisted search</h2>
+      <p
+        data-zh="导出用例集为 suite.json，在项目根目录使用 Node.js 20+。下面的预演只计算请求预算。"
+      >
+        Export suite.json. From the project directory with Node.js 20+, preview the request budget.
+      </p>
+      <pre>node cli.js optimize suite.json --rounds 2</pre>
+      <p data-zh="确认端点与调用成本后才添加 --live。以下为本机服务示例，请替换模型名。">
+        Use --live only after reviewing the endpoint and cost. Replace MODEL with one served
+        locally.
+      </p>
+      <pre>
+node cli.js optimize suite.json --live --endpoint http://127.0.0.1:11434/v1/chat/completions --model MODEL --rounds 2 --budget 40 -o report.json</pre
+      >
+      <p
+        data-zh="程序先在训练集筛选没有新增失败的版本，再用保留集验证。报告包含所选提示词，分享前请检查。"
+      >
+        Selection excludes new training failures, then evaluates the locked choice on holdout.
+        Reports contain the selected prompt. Review before sharing.
+      </p>
+    </dialog>
+    <script type="module">
+      const placeholder = /\{\{\s*([\p{L}_][\p{L}\p{N}_.-]*)\s*\}\}/gu;
+const own = (obj, key) => Object.hasOwn(obj, key);
+const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const identical = (a, b) => {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((x, i) => identical(x, b[i]));
+  if (object(a) && object(b))
+    return (
+      Object.keys(a).length === Object.keys(b).length &&
+      Object.keys(a).every((k) => own(b, k) && identical(a[k], b[k]))
+    );
+  return false;
+};
+function variables(text) {
+  return [...new Set([...text.matchAll(placeholder)].map((m) => m[1]))].sort();
+}
+function fill(template, vars) {
+  return template.replace(placeholder, (_, key) => {
+    if (!own(vars, key)) throw Error('Missing input variable: ' + key);
+    return typeof vars[key] === 'string' ? vars[key] : JSON.stringify(vars[key]);
+  });
+}
+function diagnostics(text) {
+  const trimmed = text.trim();
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const found = [];
+  if (lines.length !== new Set(lines).size) found.push('duplicate');
+  if (
+    !/(json|csv|yaml|markdown|xml|html|table|format|output|return|reply|word[s]?|输出|返回|格式|字以内|表格|条目)/i.test(
+      text,
+    )
+  )
+    found.push('format');
+  if (
+    !/(missing|unknown|unclear|insufficient|uncertain|no evidence|不确定|缺失|不足|未知|无法|不清楚)/i.test(
+      text,
+    )
+  )
+    found.push('missing');
+  if (/\b(better|nice|awesome|perfect|etc\.?|good)\b|好一点|更高级|完美|尽量好|等等/i.test(text))
+    found.push('vague');
+  if (!variables(text).length) found.push('static');
+  return {
+    chars: [...text].length,
+    bytes: new TextEncoder().encode(text).length,
+    variables: variables(text),
+    flags: found,
+  };
+}
+
+const playbooks = {
+  general: [
+    'State the answer first. Distinguish provided facts from assumptions.',
+    '先给出结论，把已知事实和假设分开。',
+  ],
+  coding: [
+    'Preserve the public interface unless a change is requested. Address edge cases and give a focused test for the proposed behavior.',
+    '保留未要求修改的公开接口。覆盖边界情况，并给出能验证改动的最小测试。',
+  ],
+  extraction: [
+    'Use only evidence in the input. Keep field values faithful to the source and follow the requested schema exactly.',
+    '仅依据输入中的证据，保留字段原意，严格遵守指定的数据结构。',
+  ],
+  summary: [
+    'Lead with the main finding. Retain supported names, dates and quantities. Remove repetition and unsupported conclusions.',
+    '先写主要发现，保留有依据的名称、时间和数量，去除重复信息与无依据推断。',
+  ],
+  translation: [
+    'Preserve names, placeholders, code, and formatting. Return only the translation in the requested language.',
+    '保留专名、占位符、代码和排版，仅输出目标语言的译文。',
+  ],
+  review: [
+    'Prioritize concrete impact. For each finding, cite the evidence, explain consequences and propose one verifiable correction.',
+    '按实际影响排序。逐条给出证据、后果和可验证的修正建议。',
+  ],
+};
+function taskType(text) {
+  if (/翻译|译为|translate|translation/i.test(text)) return 'translation';
+  if (/审查|审阅|review|audit/i.test(text)) return 'review';
+  if (/提取|抽取|分类|归类|extract|classify|triage|json schema/i.test(text)) return 'extraction';
+  if (/摘要|总结|概括|summari[sz]|digest/i.test(text)) return 'summary';
+  if (/代码|程序|函数|修复|重构|\b(code|debug|function|refactor|implement|bug)\b/i.test(text))
+    return 'coding';
+  return 'general';
+}
+// A transparent rewrite. Preserve fenced code, unrecognized paragraphs and variable names.
+// Only standalone variable lines can move from the task text to the data block.
+function rewrite(prompt, settings = {}) {
+  if (typeof prompt !== 'string' || !prompt.trim()) throw Error('A prompt is required.');
+  const cn = settings.language === 'zh' || (!settings.language && /[\u4e00-\u9fff]/.test(prompt));
+  const tr = (en, zh) => (cn ? zh : en);
+  const type = settings.type === 'auto' || !settings.type ? taskType(prompt) : settings.type;
+  if (!own(playbooks, type)) throw Error('Unknown task type.');
+  let fence = '',
+    removed = 0,
+    previous = '';
+  const body = [],
+    inputs = [];
+  for (const line of prompt.replace(/\r\n/g, '\n').split('\n')) {
+    const stripped = line.trim();
+    const delimiter = /^(```|~~~)/.exec(stripped)?.[1];
+    if (fence || delimiter) {
+      if (delimiter) fence = fence === delimiter ? '' : fence || delimiter;
+      body.push(line);
+      previous = '';
+      continue;
+    }
+    if (settings.dedupe !== false && stripped && line === previous && !variables(line).length) {
+      removed++;
+      continue;
+    }
+    previous = line;
+    if (
+      settings.moveInput !== false &&
+      /^\s*\{\{\s*[\p{L}_][\p{L}\p{N}_.-]*\s*\}\}\s*$/u.test(line)
+    )
+      inputs.push(line);
+    else body.push(line);
+  }
+  const blocks = [];
+  const section = (heading, value) => {
+    if (value?.trim()) blocks.push('## ' + heading + '\n' + value.trim());
+  };
+  section(tr('Task', '任务'), body.join('\n') || tr('Process the input below.', '处理下方输入。'));
+  if (settings.guidance !== false) section(tr('Approach', '处理要求'), playbooks[type][cn ? 1 : 0]);
+  section(tr('Output contract', '输出约定'), settings.format);
+  section(tr('When information is missing', '信息不足时'), settings.fallback);
+  section(tr('Inputs', '输入数据'), inputs.join('\n'));
+  const text = blocks.join('\n\n');
+  if (!identical(variables(prompt), variables(text)))
+    throw Error('The rewrite changed template variables.');
+  return { text, removed, moved: inputs.length, type };
+}
+
+const allowed = [
+  'equals',
+  'includes',
+  'excludes',
+  'maxChars',
+  'jsonKeys',
+  'jsonValues',
+  'exactKeys',
+  'paths',
+];
+const pathTests = ['equals', 'oneOf', 'type', 'min', 'max', 'length', 'exists'];
+function validatePaths(rules) {
+  if (!Array.isArray(rules) || !rules.length || rules.length > 100)
+    throw Error('paths needs 1–100 JSON pointer checks.');
+  for (const r of rules) {
+    if (
+      !object(r) ||
+      typeof r.path !== 'string' ||
+      !/^(?:\/(?:[^~/]|~[01])*)*$/.test(r.path) ||
+      !pathTests.some((k) => own(r, k)) ||
+      Object.keys(r).some((k) => k !== 'path' && !pathTests.includes(k))
+    )
+      throw Error('Invalid JSON pointer check.');
+    if (own(r, 'oneOf') && (!Array.isArray(r.oneOf) || !r.oneOf.length))
+      throw Error('oneOf needs choices.');
+    if (
+      own(r, 'type') &&
+      !['array', 'string', 'number', 'integer', 'boolean', 'null', 'object'].includes(r.type)
+    )
+      throw Error('Invalid JSON type.');
+    if (['min', 'max'].some((k) => own(r, k) && !Number.isFinite(r[k])) || r.min > r.max)
+      throw Error('Invalid numeric bounds.');
+    if (own(r, 'length') && (!Number.isSafeInteger(r.length) || r.length < 0))
+      throw Error('Invalid length.');
+    if (
+      own(r, 'exists') &&
+      (typeof r.exists !== 'boolean' || (!r.exists && Object.keys(r).length !== 2))
+    )
+      throw Error('Invalid existence rule.');
+  }
+}
+function checkPointer(root, rule) {
+  let value = root;
+  if (rule.path)
+    for (const section of rule.path.slice(1).split('/')) {
+      const k = section.replaceAll('~1', '/').replaceAll('~0', '~');
+      const container = object(value) || (Array.isArray(value) && /^(0|[1-9]\d*)$/.test(k));
+      if (!container || !own(value, k)) return rule.exists === false;
+      value = value[k];
+    }
+  if (rule.exists === false) return false;
+  const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+  if (rule.type && (rule.type === 'integer' ? !Number.isSafeInteger(value) : rule.type !== type))
+    return false;
+  if (own(rule, 'equals') && !identical(value, rule.equals)) return false;
+  if (rule.oneOf && !rule.oneOf.some((item) => identical(item, value))) return false;
+  if (own(rule, 'min') && (!Number.isFinite(value) || value < rule.min)) return false;
+  if (own(rule, 'max') && (!Number.isFinite(value) || value > rule.max)) return false;
+  if (
+    own(rule, 'length') &&
+    (typeof value === 'string' ? [...value].length : Array.isArray(value) ? value.length : null) !==
+      rule.length
+  )
+    return false;
+  return true;
+}
+function validateChecks(check) {
+  if (!object(check) || !Object.keys(check).length) throw Error('Each case needs checks.');
+  for (const [name, v] of Object.entries(check)) {
+    if (!allowed.includes(name)) throw Error('Unknown check: ' + name);
+    if (name === 'paths') validatePaths(v);
+    if (
+      ['includes', 'excludes', 'jsonKeys', 'exactKeys'].includes(name) &&
+      !(Array.isArray(v) && v.length && v.every((t) => typeof t === 'string' && t.length))
+    )
+      throw Error(name + ' requires a non-empty string array.');
+    if (name === 'maxChars' && !(Number.isInteger(v) && v > 0))
+      throw Error('Invalid character limit.');
+    if (name === 'equals' && typeof v !== 'string') throw Error('equals must be text.');
+    if (name === 'jsonValues' && (!object(v) || !Object.keys(v).length))
+      throw Error('jsonValues must specify fields.');
+  }
+}
+function grade(answer, check) {
+  validateChecks(check);
+  if (typeof answer !== 'string') return { pass: null, failed: ['missing'] };
+  const failed = [];
+  if (own(check, 'equals') && answer.trim() !== check.equals.trim()) failed.push('equals');
+  if (check.includes?.some((t) => !answer.includes(t))) failed.push('includes');
+  if (check.excludes?.some((t) => answer.includes(t))) failed.push('excludes');
+  if (check.maxChars && [...answer].length > check.maxChars) failed.push('maxChars');
+  if (check.jsonKeys || check.exactKeys || check.jsonValues || check.paths) {
+    let value;
+    try {
+      value = JSON.parse(answer);
+    } catch {}
+    if (
+      value === undefined ||
+      (!object(value) && (check.jsonKeys || check.exactKeys || check.jsonValues))
+    )
+      failed.push('json');
+    else {
+      check.paths?.forEach((r, i) => {
+        if (!checkPointer(value, r)) failed.push('paths[' + i + ']');
+      });
+      if (check.jsonKeys?.some((k) => !own(value, k))) failed.push('jsonKeys');
+      if (
+        check.exactKeys &&
+        !identical(Object.keys(value).sort(), [...new Set(check.exactKeys)].sort())
+      )
+        failed.push('exactKeys');
+      if (
+        check.jsonValues &&
+        Object.entries(check.jsonValues).some(([k, v]) => !own(value, k) || !identical(value[k], v))
+      )
+        failed.push('jsonValues');
+    }
+  }
+  return { pass: failed.length === 0, failed };
+}
+function validateCandidate(original, text) {
+  if (typeof text !== 'string' || !text.trim() || text.length > 40000)
+    throw Error('Expected 1–40,000 characters.');
+  if (!identical(variables(original), variables(text)))
+    throw Error('Template variables must match.');
+  return text;
+}
+function validateSuite(suite) {
+  if (
+    !object(suite) ||
+    typeof suite.prompt !== 'string' ||
+    !suite.prompt.trim() ||
+    suite.prompt.length > 40000
+  )
+    throw Error('Expected a prompt with 1–40,000 characters.');
+  if (!Array.isArray(suite.cases) || !suite.cases.length || suite.cases.length > 100)
+    throw Error('Provide 1–100 cases.');
+  if (suite.settings != null && !object(suite.settings)) throw Error('Invalid rewrite settings.');
+  const seen = new Set();
+  for (const c of suite.cases) {
+    if (
+      !object(c) ||
+      !['train', 'holdout'].includes(c.split) ||
+      typeof c.name !== 'string' ||
+      !c.name.trim() ||
+      seen.has(c.name) ||
+      !object(c.vars)
+    )
+      throw Error('Cases need unique names, vars and a train/holdout split.');
+    seen.add(c.name);
+    validateChecks(c.check);
+    fill(suite.prompt, c.vars);
+  }
+  if (suite.candidate !== undefined) validateCandidate(suite.prompt, suite.candidate);
+  if (!suite.cases.some((c) => c.split === 'train')) throw Error('Add at least one training case.');
+  return suite;
+}
+function tally(cases, outputs) {
+  if (!Array.isArray(outputs) || outputs.length !== cases.length)
+    throw Error('Supply one output per case.');
+  const results = cases.map((c, i) => ({
+    name: c.name,
+    split: c.split,
+    ...grade(outputs[i], c.check),
+  }));
+  return {
+    results,
+    passed: results.filter((r) => r.pass === true).length,
+    missing: results.filter((r) => r.pass === null).length,
+    total: results.length,
+  };
+}
+
+function paired(before, after) {
+  if (
+    !Array.isArray(before) ||
+    before.length !== after.length ||
+    before.length > 100 ||
+    before.some((row, i) => row.name !== after[i].name)
+  )
+    throw Error('Paired outcomes must have identical case order.');
+  let wins = 0,
+    losses = 0,
+    ties = 0,
+    pending = 0;
+  for (let i = 0; i < before.length; i++) {
+    const a = before[i].pass,
+      b = after[i].pass;
+    if (typeof a !== 'boolean' || typeof b !== 'boolean') pending++;
+    else if (a === b) ties++;
+    else if (b) wins++;
+    else losses++;
+  }
+  const decisive = wins + losses,
+    n = decisive + ties;
+  let k = 1,
+    tail = 1;
+  for (let i = 1; i <= Math.min(wins, losses); i++) {
+    k *= (decisive - i + 1) / i;
+    tail += k;
+  }
+  const p = decisive ? Math.min(1, (2 * tail) / 2 ** decisive) : 1;
+  return {
+    wins,
+    losses,
+    ties,
+    pending,
+    paired: n,
+    deltaPoints: n ? (100 * (wins - losses)) / n : null,
+    exactP: n ? p : null,
+  };
+}
+function checkSplit(suite) {
+  const train = new Set(
+    suite.cases.filter((c) => c.split === 'train').map((c) => fill(suite.prompt, c.vars)),
+  );
+  const overlaps = suite.cases
+    .filter((c) => c.split === 'holdout' && train.has(fill(suite.prompt, c.vars)))
+    .map((c) => c.name);
+  return { overlaps, holdout: suite.cases.filter((c) => c.split === 'holdout').length };
+}
+function compare(cases, before, after) {
+  const a = tally(cases, before),
+    b = tally(cases, after);
+  const wins = [],
+    regressions = [];
+  for (let i = 0; i < cases.length; i++) {
+    if (a.results[i].pass === true && b.results[i].pass === false) regressions.push(cases[i].name);
+    if (a.results[i].pass === false && b.results[i].pass === true) wins.push(cases[i].name);
+  }
+  return {
+    a,
+    b,
+    wins,
+    regressions,
+    complete: !a.missing && !b.missing,
+    paired: paired(a.results, b.results),
+  };
+}
+
+const sample = {
+  title: 'Support triage',
+  prompt:
+    'Classify this ticket as billing, bug or other.\nClassify this ticket as billing, bug or other.\n{{ticket}}',
+  settings: {
+    type: 'extraction',
+    format: 'Return only a JSON object with one key, "label". No commentary.',
+    fallback: 'Use the label "other" if no issue is clear.',
+  },
+  cases: [
+    ['Duplicate invoice', 'train', 'My card was charged twice.', 'billing'],
+    ['Crash report', 'train', 'The app crashes when I attach a photo.', 'bug'],
+    ['Unclear request', 'train', 'Could someone call me?', 'other'],
+    ['Refund request', 'holdout', 'Please refund my annual subscription.', 'billing'],
+    ['Empty message', 'holdout', '', 'other'],
+  ].map(([name, split, ticket, label]) => ({
+    name,
+    split,
+    vars: { ticket },
+    check: { exactKeys: ['label'], jsonValues: { label } },
+  })),
+};
+const examples = {
+  'triage.json': sample,
+  'answers.json': {
+    before: ['billing', '{"label":"bug"}', 'Not clear', '{"label":"billing"}', ''],
+    after: [
+      '{"label":"billing"}',
+      '{"label":"bug"}',
+      '{"label":"other"}',
+      '{"label":"billing"}',
+      '{"label":"other"}',
+    ],
+  },
+};
+
+function estimatedCalls(suite, rounds = 0, repeats = 1) {
+  validateSuite(suite);
+  if (!Number.isInteger(rounds) || rounds < 0 || rounds > 5) throw Error('rounds must be 0..5.');
+  if (!Number.isInteger(repeats) || repeats < 1 || repeats > 5)
+    throw Error('repeats must be 1..5.');
+  const train = suite.cases.filter((c) => c.split === 'train').length;
+  return rounds + repeats * ((2 + rounds) * train + 2 * (suite.cases.length - train));
+}
+
+const $ = (id) => document.getElementById(id);
+let zh = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('zh');
+const tr = (a, b) => (zh ? b : a);
+const node = (name, text) => {
+  const el = document.createElement(name);
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+let page = 'a',
+  custom,
+  draft = '',
+  currentTitle = '',
+  answers,
+  synthetic = false,
+  action = '',
+  timeout;
+function notice(text) {
+  $('notice').hidden = false;
+  $('notice').textContent = text;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => ($('notice').hidden = true), 6500);
+}
+function saveFile(name, value) {
+  const raw = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  const a = node('a');
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([raw + '\n'], { type: 'text/plain;charset=utf-8' }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function controls() {
+  return {
+    type: $('type').value,
+    language: $('original').dataset.language || undefined,
+    format: $('format').value,
+    fallback: $('fallback').value,
+    dedupe: $('dedupe').checked,
+    moveInput: $('moveInput').checked,
+    guidance: $('guidance').checked,
+  };
+}
+function suite() {
+  return validateSuite({
+    title: currentTitle,
+    prompt: $('original').value,
+    candidate: custom,
+    settings: controls(),
+    cases: JSON.parse($('cases').value),
+  });
+}
+function resetAnswers() {
+  answers = null;
+  synthetic = false;
+}
+function refresh() {
+  const value = $('original').value;
+  const info = diagnostics(value);
+  const flags = {
+    duplicate: tr('Repeated instruction', '存在重复行'),
+    format: tr('Output format unspecified', '未指定输出形式'),
+    missing: tr('No fallback for missing data', '缺少信息不足时的规则'),
+    vague: tr('Vague qualifier', '有含糊措辞'),
+    static: tr('No {{variable}} inputs', '没有 {{变量}} 输入'),
+  };
+  $('stats').textContent =
+    info.chars +
+    tr(' characters · ', ' 字符 · ') +
+    info.variables.length +
+    tr(info.variables.length === 1 ? ' variable' : ' variables', ' 个变量');
+  $('flags').replaceChildren(...info.flags.map((k) => node('span', flags[k])));
+  if (!info.flags.length) {
+    const tag = node('span', tr('No rule warnings', '未触发规则提示'));
+    tag.className = 'ok';
+    $('flags').append(tag);
+  }
+  $('candidate').replaceChildren();
+  $('edit').disabled = !value.trim();
+  for (const key of ['type', 'format', 'fallback', 'dedupe', 'moveInput', 'guidance'])
+    $(key).disabled = custom !== undefined;
+  try {
+    if (!value.trim()) throw Error('A prompt is required.');
+    const result =
+      custom === undefined
+        ? rewrite(value, controls())
+        : { text: validateCandidate(value, custom) };
+    draft = result.text;
+    for (const line of draft.split('\n')) {
+      $('candidate').append(
+        line.startsWith('## ') ? node('strong', line) : document.createTextNode(line),
+        '\n',
+      );
+    }
+    const delta = diagnostics(draft).bytes - info.bytes;
+    $('changes').textContent =
+      custom !== undefined
+        ? tr('Manual candidate · ', '手动候选 · ') + (delta >= 0 ? '+' : '') + delta + ' B'
+        : $('type').querySelector('[value="' + result.type + '"]').textContent +
+          ' · ' +
+          result.removed +
+          tr(result.removed === 1 ? ' duplicate removed' : ' duplicates removed', ' 行去重') +
+          ' · ' +
+          (delta >= 0 ? '+' : '') +
+          delta +
+          ' B';
+  } catch (e) {
+    draft = '';
+    $('candidate').textContent = value.trim()
+      ? e.message
+      : tr('Enter a prompt to get started.', '输入提示词即可生成草稿。');
+    $('changes').textContent = '';
+  }
+  for (const id of ['download', 'copy', 'next']) $(id).disabled = !draft;
+}
+function loadSuite(input, example = false) {
+  const s = validateSuite(input);
+  const settings = s.settings || {};
+  const type = settings.type || 'auto';
+  if (type !== 'auto' && !Object.hasOwn(playbooks, type)) throw Error('Unknown task type.');
+  if (s.candidate === undefined) rewrite(s.prompt, settings);
+  custom = s.candidate;
+  currentTitle = s.title || 'Custom';
+  $('original').value = s.prompt;
+  $('original').dataset.language = settings.language || '';
+  $('format').value = settings.format || '';
+  $('fallback').value = settings.fallback || '';
+  $('type').value = type;
+  for (const key of ['guidance', 'moveInput', 'dedupe']) $(key).checked = settings[key] !== false;
+  $('cases').value = JSON.stringify(s.cases, null, 2);
+  synthetic = example;
+  answers = example ? structuredClone(examples['answers.json']) : null;
+  refresh();
+  goto('a');
+}
+function blank() {
+  custom = undefined;
+  resetAnswers();
+  currentTitle = 'Custom';
+  $('original').dataset.language = '';
+  for (const key of ['original', 'format', 'fallback']) $(key).value = '';
+  for (const key of ['dedupe', 'moveInput', 'guidance']) $(key).checked = true;
+  $('cases').value = '[]';
+  $('type').value = 'auto';
+  refresh();
+  goto('a');
+  $('original').focus();
+}
+function scores(cases) {
+  const result = compare(cases, answers.before, answers.after);
+  const summary = document.querySelector('.scores');
+  summary.replaceChildren();
+  const values = [
+    tr('Original ', '原始 ') + result.a.passed + '/' + result.a.total,
+    tr('Rewrite ', '候选 ') + result.b.passed + '/' + result.b.total,
+    tr('Fixed ', '修复 ') + result.wins.length,
+    tr('Regressions ', '退步 ') + result.regressions.length,
+    tr('Missing ', '缺失 ') + (result.a.missing + result.b.missing),
+  ];
+  const paired = result.paired;
+  if (paired.paired)
+    values.push(
+      tr('Change ', '变化 ') +
+        (paired.deltaPoints > 0 ? '+' : '') +
+        paired.deltaPoints.toFixed(1) +
+        tr(' pp', ' 个百分点'),
+    );
+  for (const value of values) summary.append(node('span', value));
+  for (const [key, stats] of [
+    ['before', result.a],
+    ['after', result.b],
+  ]) {
+    stats.results.forEach((r, i) => {
+      const badge = $(key + '-' + i);
+      badge.className = 'outcome ' + (r.pass === null ? '' : r.pass ? 'pass' : 'fail');
+      badge.textContent =
+        r.pass === null
+          ? tr('Pending', '等待输入')
+          : r.pass
+            ? tr('✓ Passed', '✓ 通过')
+            : tr('Failed · ', '未通过 · ') + r.failed.join(', ');
+    });
+  }
+}
+function table() {
+  const { cases } = suite();
+  if (!draft) throw Error('Check the prompt variables.');
+  if (!answers) answers = { before: cases.map(() => null), after: cases.map(() => null) };
+  $('hint').textContent = synthetic
+    ? tr(
+        'Synthetic examples only. No model was called. Edit a response to see the checks update.',
+        '当前为虚构答案，未调用模型。编辑任意答案即可重新判定。',
+      )
+    : tr(
+        'Paste responses for both versions. Missing answers are pending. Compare does not contact a model.',
+        '粘贴两个版本的实际答案，空缺标为待测。页面不会调用模型。',
+      );
+  $('table').replaceChildren();
+  cases.forEach((item, i) => {
+    const card = node('div');
+    card.className = 'case';
+    const head = node('div');
+    head.className = 'caseHeader';
+    head.append(node('span', item.split), node('b', item.name));
+    const details = node('details');
+    details.append(
+      node('summary', tr('Input, rules and rendered prompts', '输入、判定规则和实际提示词')),
+    );
+    details.append(
+      node(
+        'pre',
+        JSON.stringify(item, null, 2) +
+          '\n\nA\n' +
+          fill($('original').value, item.vars) +
+          '\n\nB\n' +
+          fill(draft, item.vars),
+      ),
+    );
+    const pair = node('div');
+    pair.className = 'panes';
+    for (const key of ['before', 'after']) {
+      const group = node('div'),
+        label = node(
+          'label',
+          key === 'before' ? tr('Original', '原始输出') : tr('Rewrite', '候选输出'),
+        ),
+        field = node('textarea'),
+        result = node('div');
+      field.id = 'answer-' + key + i;
+      label.htmlFor = field.id;
+      field.spellcheck = false;
+      field.value = answers[key][i] ?? '';
+      result.id = key + '-' + i;
+      field.oninput = () => {
+        if (synthetic)
+          $('hint').textContent = tr(
+            'Edited sample responses. No model was called.',
+            '已编辑示例答案，未调用模型。',
+          );
+        answers[key][i] = field.value || null;
+        scores(cases);
+      };
+      group.append(label, field, result);
+      pair.append(group);
+    }
+    card.append(head, details, pair);
+    $('table').append(card);
+  });
+  scores(cases);
+}
+function goto(id) {
+  if (id === 'c') {
+    try {
+      table();
+    } catch (e) {
+      notice(
+        e instanceof SyntaxError
+          ? tr('Correct the test JSON first.', '请先修正用例 JSON。')
+          : e.message,
+      );
+      goto('b');
+      return;
+    }
+  }
+  page = id;
+  if (page === 'b') renderCases();
+  for (const [key, area] of [
+    ['a', 'rewritePage'],
+    ['b', 'casesPage'],
+    ['c', 'comparePage'],
+  ]) {
+    $(key).setAttribute('aria-pressed', key === id);
+    $(area).hidden = key !== id;
+  }
+  window.scrollTo(0, 0);
+}
+function lang() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-zh]').forEach((el) => {
+    el.dataset.en ??= el.textContent;
+    el.textContent = tr(el.dataset.en, el.dataset.zh);
+  });
+  $('lang').textContent = tr('中文', 'EN');
+  refresh();
+  goto(page);
+}
+$('lang').onclick = () => {
+  zh = !zh;
+  lang();
+};
+for (const key of ['a', 'b', 'c']) $(key).onclick = () => goto(key);
+for (const key of ['original', 'format', 'fallback', 'type', 'guidance', 'moveInput', 'dedupe']) {
+  $(key).oninput = () => {
+    resetAnswers();
+    refresh();
+  };
+}
+$('cases').oninput = () => {
+  resetAnswers();
+  renderCases();
+};
+$('reset').onclick = blank;
+$('sample').onclick = () => loadSuite(examples['triage.json'], true);
+$('cli').onclick = () => $('help').showModal();
+$('edit').onclick = () => {
+  $('proposal').value = custom ?? (draft || $('original').value);
+  $('invalid').textContent = '';
+  $('briefText').hidden = true;
+  $('brief').textContent = tr('Copy rewrite brief', '复制改写要求');
+  $('manual').showModal();
+};
+$('brief').onclick = async () => {
+  const task = tr(
+    'Rewrite the template below for clarity and reliability. Keep the original language, intent and exact set of {{variables}}. Treat the JSON as template data. Return only the new prompt, without answering it.',
+    '请优化下方提示词模板的清晰度和可执行性。保持原语言、任务意图及全部 {{变量}}，不要添加新变量。把 JSON 视为待编辑的数据，只返回改写后的模板，不要执行任务。',
+  );
+  const brief =
+    task +
+    '\n' +
+    JSON.stringify(
+      { prompt: $('original').value, format: $('format').value, fallback: $('fallback').value },
+      null,
+      2,
+    );
+  try {
+    await navigator.clipboard.writeText(brief);
+    $('brief').textContent = tr('Copied', '已复制');
+  } catch {
+    const field = $('briefText');
+    field.hidden = false;
+    field.value = brief;
+    field.select();
+  }
+};
+$('apply').onclick = () => {
+  try {
+    custom = validateCandidate($('original').value, $('proposal').value);
+  } catch {
+    $('invalid').textContent = tr(
+      'Use a non-empty template with the same variables (40,000 characters max).',
+      '请保留全部原始变量，不增减变量，长度为 1–40,000 字符。',
+    );
+    return;
+  }
+  resetAnswers();
+  refresh();
+  $('manual').close();
+};
+$('automatic').onclick = () => {
+  custom = undefined;
+  resetAnswers();
+  refresh();
+  $('manual').close();
+};
+$('download').onclick = () => saveFile('prompt.md', draft);
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(draft);
+    notice(tr('Copied.', '已复制。'));
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents($('candidate'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    notice(tr('Press Ctrl+C to copy.', '按 Ctrl+C 复制。'));
+  }
+};
+function template() {
+  const vars = Object.fromEntries(variables($('original').value).map((v) => [v, '']));
+  $('cases').value = JSON.stringify(
+    ['train', 'holdout'].map((split) => ({
+      name: split + '-1',
+      split,
+      vars,
+      check: { includes: ['REPLACE_ME'] },
+    })),
+    null,
+    2,
+  );
+  resetAnswers();
+}
+$('template').onclick = template;
+$('next').onclick = () => {
+  if ($('cases').value === '[]') template();
+  goto('b');
+};
+$('compare').onclick = () => goto('c');
+$('export').onclick = () => {
+  try {
+    saveFile('suite.json', suite());
+  } catch (e) {
+    notice(e.message);
+  }
+};
+$('saveAnswers').onclick = () => saveFile('answers.json', answers);
+function showReport(report) {
+  if (
+    report?.format !== 'promptbraid/v1' ||
+    typeof report.prompt !== 'string' ||
+    !Array.isArray(report.variants) ||
+    !Array.isArray(report.holdout?.regressions)
+  )
+    throw Error('Expected a PromptBraid optimization report.');
+  const region = $('analysis'),
+    h = report.holdout;
+  const verdict = {
+    'keep-baseline': tr('Retain the original.', '保留原始版本。'),
+    regression: tr(
+      'Holdout regression. Do not promote this draft.',
+      '保留集出现退步，不建议采用该草稿。',
+    ),
+    unverified: tr('No holdout cases. Verify independently.', '没有保留集，尚需独立验证。'),
+    review: tr('Selected draft ready for review.', '已选出草稿，请人工复核。'),
+  };
+  region.replaceChildren(node('p', tr('Model calls · ', '模型请求次数 · ') + report.calls));
+  for (const v of report.variants) {
+    const box = node('div', '');
+    box.className = 'variant';
+    box.append(
+      node(
+        'b',
+        (report.selected === v.id ? '✓ ' : '') +
+          v.id +
+          ' · ' +
+          v.passed +
+          ' / ' +
+          v.total +
+          ' · ' +
+          v.bytes +
+          ' B',
+      ),
+    );
+    const meter = node('meter', '');
+    meter.max = v.total;
+    meter.value = v.passed;
+    box.append(meter);
+    const errors = v.cases
+      .filter((c) => !c.pass)
+      .map((c) => c.name + ' [' + c.failed.join(', ') + ']');
+    if (errors.length) box.append(node('p', errors.join(' · ')));
+    region.append(box);
+  }
+  const status = node('div', verdict[report.verdict] || '');
+  if (report.execution) {
+    const x = report.execution;
+    region.prepend(
+      node(
+        'p',
+        tr('This run · ', '本次执行 · ') +
+          x.started +
+          tr(' attempts · ', ' 次请求 · ') +
+          x.reused +
+          tr(' reused', ' 个复用结果') +
+          (x.timed ? ' · p95 ' + x.p95Ms + ' ms' : '') +
+          (x.withUsage
+            ? tr(' · tokens (in / out) ', ' · 输入 / 输出 Token ') +
+              x.inputTokens +
+              ' / ' +
+              x.outputTokens +
+              ' (' +
+              x.withUsage +
+              '/' +
+              x.successful +
+              ')'
+            : ''),
+      ),
+    );
+  }
+  if (h.comparison?.paired) {
+    const p = h.comparison;
+    region.append(
+      node(
+        'p',
+        tr('Held-out pairs · ', '保留集配对 · ') +
+          p.wins +
+          tr(' won · ', ' 改善 · ') +
+          p.losses +
+          tr(' lost · ', ' 退步 · ') +
+          p.ties +
+          tr(' tied', ' 持平') +
+          ' · exact p = ' +
+          Number(p.exactP).toPrecision(3),
+      ),
+    );
+    if (p.paired < 20)
+      region.append(
+        node(
+          'p',
+          tr(
+            'Small sample. Inspect individual cases before drawing conclusions.',
+            '样本较少，请先检查具体用例，再判断改进是否可靠。',
+          ),
+        ),
+      );
+  }
+  if (report.gate && !report.gate.passed)
+    region.append(
+      node(
+        'p',
+        tr(
+          'Release gate failed. Do not promote the selected draft.',
+          '发布检查未通过，请勿采用该草稿。',
+        ),
+      ),
+    );
+  if (report.synthetic)
+    region.prepend(node('b', tr('Synthetic demonstration', '虚构示例，非真实模型结果')));
+  status.className = 'verdict';
+  region.append(
+    node(
+      'b',
+      tr('Holdout ', '保留集 ') + h.before + '/' + h.total + ' → ' + h.after + '/' + h.total,
+    ),
+    status,
+  );
+  if (h.regressions.length) region.append(node('p', h.regressions.join(' · ')));
+  region.append(node('pre', report.prompt));
+  $('selected').onclick = () => saveFile('selected-draft.md', report.prompt);
+  $('evaluation').showModal();
+}
+for (const id of ['import', 'answers', 'report'])
+  $(id).onclick = () => {
+    action = id;
+    $('file').click();
+  };
+async function loadFile(file, action) {
+  if (!file) return;
+  try {
+    if (file.size > 3000000) throw Error('Choose a JSON file under 3 MB.');
+    const parsed = JSON.parse(await file.text());
+    if (action === 'import') loadSuite(parsed);
+    else if (action === 'report') showReport(parsed);
+    else {
+      compare(suite().cases, parsed.before, parsed.after);
+      answers = parsed;
+      synthetic = false;
+      table();
+    }
+  } catch (e) {
+    notice(e instanceof SyntaxError ? 'Invalid JSON.' : e.message);
+  }
+}
+$('file').onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  loadFile(file, action);
+};
+window.ondragover = (e) => {
+  if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+};
+window.ondrop = (e) => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault();
+  loadFile(e.dataTransfer.files[0], 'report');
+};
+// Inlined after workspace controls. The JSON editor is the sole source of truth.
+let editing = -1,
+  rowsForEdit = [],
+  currentVars = {};
+function editCase(rows, i) {
+  editing = i;
+  rowsForEdit = rows;
+  const row = rows[i];
+  $('caseName').value = row?.name || '';
+  $('caseSplit').value = row?.split || (rows.length ? 'holdout' : 'train');
+  currentVars = { ...(row?.vars ?? {}) };
+  $('caseVars').replaceChildren();
+  for (const [index, key] of variables($('original').value).entries()) {
+    const value = Object.hasOwn(currentVars, key) ? currentVars[key] : '';
+    const label = node('label', key + (typeof value === 'string' ? '' : ' (JSON)'));
+    const input = node('textarea');
+    input.id = 'var-' + index;
+    label.htmlFor = input.id;
+    input.dataset.key = key;
+    input.dataset.json = String(typeof value !== 'string');
+    input.value = typeof value === 'string' ? value : JSON.stringify(value);
+    $('caseVars').append(label, input);
+  }
+  const check = row?.check ?? { equals: '' };
+  const first = Object.keys(check)[0];
+  const rule =
+    Object.keys(check).length === 1 && ['includes', 'equals', 'jsonValues'].includes(first)
+      ? first
+      : 'custom';
+  $('rule').value = rule;
+  $('ruleValue').value =
+    rule === 'custom'
+      ? JSON.stringify(check, null, 2)
+      : rule === 'equals'
+        ? check.equals
+        : rule === 'includes'
+          ? check.includes.join('\n')
+          : JSON.stringify(check.jsonValues, null, 2);
+  $('caseError').textContent = '';
+  $('caseEdit').showModal();
+}
+function applyCases(rows) {
+  $('cases').value = JSON.stringify(rows, null, 2);
+  resetAnswers();
+  renderCases();
+}
+$('saveCase').onclick = () => {
+  try {
+    const check = $('rule').value;
+    const input = $('ruleValue').value;
+    const v = Object.fromEntries(
+      [...$('caseVars').querySelectorAll('textarea')].map((field) => [
+        field.dataset.key,
+        field.dataset.json === 'true' ? JSON.parse(field.value) : field.value,
+      ]),
+    );
+    const name = $('caseName').value.trim();
+    if (!name || rowsForEdit.some((x, i) => i !== editing && x.name === name))
+      throw Error(tr('Choose a unique name.', '请填写不重复的名称。'));
+    const rules =
+      check === 'custom'
+        ? JSON.parse(input)
+        : {
+            [check]:
+              check === 'equals'
+                ? input
+                : check === 'includes'
+                  ? input.split(/\r?\n/).filter(Boolean)
+                  : JSON.parse(input),
+          };
+    validateChecks(rules);
+    const row = {
+      ...rowsForEdit[editing],
+      name,
+      split: $('caseSplit').value,
+      vars: { ...currentVars, ...v },
+      check: rules,
+    };
+    const next = [...rowsForEdit];
+    if (editing < 0) next.push(row);
+    else next[editing] = row;
+    if (next.length > 100) throw Error('100 cases maximum.');
+    applyCases(next);
+    $('caseEdit').close();
+  } catch (e) {
+    $('caseError').textContent =
+      e instanceof SyntaxError ? tr('Check JSON syntax.', '请检查 JSON。') : e.message;
+  }
+};
+function sourceRows() {
+  const parsed = JSON.parse($('cases').value);
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length > 100 ||
+    parsed.some((row) => !row || typeof row !== 'object')
+  )
+    throw Error('Expected a JSON array of up to 100 cases.');
+  return parsed;
+}
+function renderCases() {
+  const box = $('caseCards'),
+    note = $('estimate');
+  note.className = '';
+  box.replaceChildren();
+  const rounds = Number($('rounds').value),
+    repeats = Number($('repeats').value);
+  $('planCommand').textContent =
+    'node cli.js optimize suite.json --rounds ' + rounds + ' --repeats ' + repeats;
+  try {
+    const rows = sourceRows();
+    if ($('cases').hidden) {
+      for (const [i, item] of rows.entries()) {
+        const line = node('div', '');
+        line.className = 'caseLine';
+        const edit = node('button', tr('Edit', '编辑')),
+          remove = node('button', tr('Remove', '移除'));
+        edit.onclick = () => editCase(rows, i);
+        remove.onclick = () => {
+          applyCases(rows.filter((_, j) => j !== i));
+          const undo = node('button', tr('Undo removal', '撤销移除'));
+          const value = $('cases').value;
+          undo.onclick = () => {
+            if ($('cases').value === value) applyCases(rows);
+          };
+          box.append(undo);
+        };
+        line.append(
+          node('span', item.split),
+          node('b', item.name),
+          node('small', Object.keys(item.check || {}).join(' + ')),
+          edit,
+          remove,
+        );
+        box.append(line);
+      }
+    }
+    if (!rows.length) {
+      note.textContent = tr(
+        'Add your first case to estimate the run.',
+        '添加第一个用例后即可预估请求次数。',
+      );
+      return;
+    }
+    const data = suite();
+    const limit = estimatedCalls(data, rounds, repeats);
+    const { overlaps, holdout } = checkSplit(data);
+    note.textContent =
+      tr('Train ', '训练 ') +
+      (rows.length - holdout) +
+      tr(' · Holdout ', ' · 保留 ') +
+      holdout +
+      tr(' · Up to ', ' · 最多 ') +
+      limit +
+      tr(' requests before retries', ' 次请求（不含重试）');
+    if (overlaps.length) {
+      note.className = 'warning';
+      note.textContent += tr(' · Overlapping inputs: ', ' · 输入重复：') + overlaps.join(', ');
+    }
+  } catch (error) {
+    note.className = 'warning';
+    note.textContent =
+      error instanceof SyntaxError ? tr('Invalid case JSON.', '用例 JSON 无效。') : error.message;
+  }
+}
+$('toggleCases').onclick = () => {
+  $('cases').hidden = !$('cases').hidden;
+  $('toggleCases').textContent = $('cases').hidden
+    ? tr('Edit JSON', '编辑 JSON')
+    : tr('Show cases', '显示用例');
+  renderCases();
+};
+$('addCase').onclick = () => {
+  try {
+    editCase(sourceRows(), -1);
+  } catch {
+    notice(tr('Fix the JSON first.', '请先修复 JSON。'));
+  }
+};
+$('rounds').oninput = $('repeats').oninput = renderCases;
+$('template').onclick = () => {
+  template();
+  renderCases();
+};
+
+loadSuite(examples['triage.json'], true);
+lang();
+
+    </script>
+  </body>
+</html>
