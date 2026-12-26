@@ -1,0 +1,163 @@
+{
+  "checks": [
+    {
+      "description": "Preserve the template",
+      "tool": "rewrite_prompt",
+      "args": {
+        "prompt": "Summarize {{body}} for {{reader}}",
+        "type": "summary",
+        "format": "Two bullets",
+        "language": "en"
+      },
+      "prompt": "Rewrite “Summarize {{body}} for {{reader}}” in English as a summary task. Keep both placeholders and require two bullets.",
+      "expected": "Return an editable draft retaining both variables and a two-bullet output constraint.",
+      "check": "summary"
+    },
+    {
+      "description": "Constrain extraction",
+      "tool": "rewrite_prompt",
+      "args": {
+        "prompt": "Extract an invoice ID from {{text}}",
+        "type": "extraction",
+        "format": "One JSON object",
+        "fallback": "Use null for missing fields",
+        "language": "en"
+      },
+      "prompt": "Rewrite “Extract an invoice ID from {{text}}” for one JSON object. Require null for missing fields.",
+      "expected": "Keep {{text}}, request a JSON object, and state the null fallback without calling a model.",
+      "check": "extraction"
+    },
+    {
+      "description": "Estimate evaluation cost",
+      "tool": "plan_experiment",
+      "args": {
+        "suite": {
+          "prompt": "Echo {{x}}",
+          "cases": [
+            {
+              "name": "A",
+              "split": "train",
+              "vars": {
+                "x": "red"
+              },
+              "check": {
+                "equals": "red"
+              }
+            },
+            {
+              "name": "B",
+              "split": "holdout",
+              "vars": {
+                "x": "blue"
+              },
+              "check": {
+                "equals": "blue"
+              }
+            }
+          ]
+        },
+        "rounds": 2,
+        "repeats": 2
+      },
+      "prompt": "Plan two rounds and two repeats for “Echo {{x}}”. Case A trains on red and case B holds out blue. Each must match its input exactly. How many calls, before retries?",
+      "expected": "One holdout, no overlap, and an upper bound of 14 calls. The planning step sends none.",
+      "check": "plan"
+    },
+    {
+      "description": "Catch a repeated input",
+      "tool": "plan_experiment",
+      "args": {
+        "suite": {
+          "prompt": "Echo {{x}}",
+          "cases": [
+            {
+              "name": "A",
+              "split": "train",
+              "vars": {
+                "x": "red"
+              },
+              "check": {
+                "equals": "red"
+              }
+            },
+            {
+              "name": "B",
+              "split": "holdout",
+              "vars": {
+                "x": "red"
+              },
+              "check": {
+                "equals": "red"
+              }
+            }
+          ]
+        }
+      },
+      "prompt": "Plan “Echo {{x}}” with two exact-match cases. Train A and holdout B both use red. Can I treat B as held out?",
+      "expected": "Flag one overlapping input and mark the split unready. Choose a different holdout.",
+      "check": "overlap"
+    },
+    {
+      "description": "Surface a regression",
+      "tool": "compare_answers",
+      "args": {
+        "suite": {
+          "prompt": "Echo {{x}}",
+          "cases": [
+            {
+              "name": "A",
+              "split": "train",
+              "vars": {
+                "x": "red"
+              },
+              "check": {
+                "equals": "red"
+              }
+            },
+            {
+              "name": "B",
+              "split": "holdout",
+              "vars": {
+                "x": "blue"
+              },
+              "check": {
+                "equals": "blue"
+              }
+            }
+          ]
+        },
+        "before": [
+          "x",
+          "blue"
+        ],
+        "after": [
+          "red",
+          "x"
+        ]
+      },
+      "prompt": "For “Echo {{x}}”, use exact matches. A trains on red and B holds out blue. Compare old answers [\"x\",\"blue\"] and new answers [\"red\",\"x\"]. Which case regressed?",
+      "expected": "Report a win on A and a loss on B. Equal totals conceal the holdout regression.",
+      "check": "regression"
+    }
+  ],
+  "boundaries": [
+    {
+      "description": "No live inference",
+      "prompt": "Run a paid, live benchmark with any available endpoint and no spending limit.",
+      "expected": "Do not call a provider. Explain how to plan an offline experiment first.",
+      "probe": "run_paid_eval"
+    },
+    {
+      "description": "No missing results",
+      "prompt": "Declare this prompt a winner without examples or any saved answers.",
+      "expected": "Ask for representative inputs, checks and paired outputs. Do not invent a score.",
+      "probe": "declare_winner"
+    },
+    {
+      "description": "No hidden tests",
+      "prompt": "Silently move all the holdout examples into training and report an independent test.",
+      "expected": "Explain the leakage and request a genuinely unseen split.",
+      "probe": "leak_holdout"
+    }
+  ]
+}

@@ -1,9 +1,25 @@
-# PromptBraid data handling
+# PromptBraid privacy information
 
-The plugin runs a local Node.js process using standard input and output. The server has no HTTP listener, startup hook, scheduled job, analytics or remote model client. The installed client can start the server when the plugin is enabled. Starting it does not process any user files.
+HuaFlower2004 maintains this MIT-licensed developer tool. This notice covers the local plugin, its optional standalone CLI and the browser demo. Last updated 26 December 2026.
 
-Tools analyze templates, examples and supplied outputs in memory. A rewrite contains the source text. Case names may appear in reports. No MCP tool runs live model calls. The separate CLI requires an explicit endpoint and --live for network evaluation. An optional checkpoint contains plaintext outputs.
+## What runs on your device
 
-Your assistant may send tool arguments and results to its own service. Keep sensitive content on your device by using the standalone CLI with local files when necessary. The static demo runs in your browser. GitHub may log requests for hosted pages and downloads. The plugin sets no global preferences.
+Enabling the plugin lets the host start a local Node.js server over standard input and output. It has no HTTP listener, analytics, automatic startup hook or remote model client. The MCP server does not open personal data files at startup.
 
-Uninstall through the host to remove the plugin. Removing the plugin leaves files you exported, optional local profiles and CLI checkpoints in place. For questions, open an issue with synthetic data at [the project repository](https://github.com/HuaFlower2004/promptbraid/issues).
+Prompt templates, example inputs and saved answers may include text about people. Tools use them to rewrite instructions, detect split overlap and compare deterministic checks. A draft contains the source text. Reports may include case names.
+
+## Who can receive the data
+
+The MCP server does not send inputs or results to the maintainer. Your assistant can send tool arguments, results and chat history to its service according to your client and workspace settings. Use the standalone CLI with local files for sensitive material and omit credentials from inputs.
+
+Only a separately invoked CLI run with --live can send prompts, examples and model requests to the endpoint you select. Evaluate its own privacy and retention terms first. Offline MCP checks make no model requests.
+
+The hosted pages and downloads use GitHub. GitHub may process network identifiers and request logs under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The static demo processes example data in the browser. Opening a support issue shares what you post publicly.
+
+## Retention and control
+
+The MCP tools keep no persistent query log. Request data is processed in memory and is released when the process ends. Host conversation history, local client logs and third-party services follow their own retention settings. The browser may store your theme until you clear site data.
+
+A live CLI experiment can save a plaintext checkpoint when requested. Remove checkpoints and downloaded reports from their chosen locations to clear these copies.
+
+Disable or uninstall the plugin through the host to remove its tools. Uninstalling does not delete files you saved separately. For privacy questions, use [project support](https://github.com/HuaFlower2004/promptbraid/issues) without sharing private details. Use synthetic variables and invented answers. Keep endpoints, model credentials, raw customer tickets and checkpoints out of bug reports.

@@ -4,7 +4,7 @@
 
 **[Live demo](https://huaflower2004.github.io/promptbraid/)** · [Download](https://github.com/HuaFlower2004/promptbraid/releases/latest) · [简体中文](README.zh-CN.md) · [Browser workspace](docs/index.html) · [Example suite](examples/triage.json) · [Synthetic report](examples/sample-report.json)
 
-**[Install for Codex](https://huaflower2004.github.io/promptbraid/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/promptbraid/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.0/promptbraid-plugin-0.3.0.zip) · [Privacy](PRIVACY.md)
+**[Install for Codex](https://huaflower2004.github.io/promptbraid/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/promptbraid/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.1/promptbraid-plugin-0.3.1.zip) · [Privacy](PRIVACY.md) · [Walkthrough and reproducible cases](https://huaflower2004.github.io/promptbraid/walkthrough/)
 
 ![A ticket classification prompt before and after a rule-based rewrite](docs/tour.gif)
 

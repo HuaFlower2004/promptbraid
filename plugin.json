@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "promptbraid",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
   "author": {
     "name": "HuaFlower2004",
@@ -21,15 +21,17 @@
     "com.openai": {
       "interface": {
         "displayName": "PromptBraid",
-        "shortDescription": "Rewrite prompts and evaluate paired answers",
-        "longDescription": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
+        "shortDescription": "Rewrite and test prompts",
+        "longDescription": "Draft a prompt with the original template variables intact. Plan a train and holdout split and compare paired answers against explicit rules. The three MCP tools use local checks, so they can flag missed cases without a model request. Their scores describe the supplied examples only. The separate CLI can run a live experiment with an explicit endpoint and budget.",
         "developerName": "HuaFlower2004",
         "category": "Developer Tools",
         "capabilities": [
           "Read"
         ],
         "websiteURL": "https://huaflower2004.github.io/promptbraid/",
-        "privacyPolicyURL": "https://github.com/HuaFlower2004/promptbraid/blob/main/PRIVACY.md",
+        "privacyPolicyURL": "https://huaflower2004.github.io/promptbraid/privacy/",
+        "supportURL": "https://huaflower2004.github.io/promptbraid/support/",
+        "termsOfServiceURL": "https://huaflower2004.github.io/promptbraid/terms/",
         "defaultPrompt": [
           "Refine my prompt without losing variables and show what to test.",
           "保留全部模板变量，优化提示词并设计验收用例。"

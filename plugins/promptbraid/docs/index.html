@@ -3000,7 +3000,7 @@ lang();
     </script>
   <script type="module">// Only the selected color scheme is remembered. Install commands are text.
 (() => {
-  const product = {"name":"promptbraid","version":"0.3.0","initial":"day","title":"PromptBraid","short":"Rewrite prompts and evaluate paired answers","skill":"test-prompt","color":"#6B49DB","en":"Refine my prompt without losing variables and show what to test.","zh":"保留全部模板变量，优化提示词并设计验收用例。","shot":"studio.png","runtime":["core.js","optimize.js","run.js"],"actions":[["a","Edit prompt","编辑提示词"],["b","Manage test cases","编辑测试集"],["c","Compare outputs","比较输出"],["copy","Copy the rewrite","复制草稿"],["report","Open experiment report","打开评测报告"],["cli","Run with a model","模型评测说明"]]};
+  const product = {"name":"promptbraid","version":"0.3.1","initial":"day","title":"PromptBraid","short":"Rewrite and test prompts","skill":"test-prompt","color":"#6B49DB","en":"Refine my prompt without losing variables and show what to test.","zh":"保留全部模板变量，优化提示词并设计验收用例。","shot":"studio.png","runtime":["core.js","optimize.js","run.js"],"actions":[["a","Edit prompt","编辑提示词"],["b","Manage test cases","编辑测试集"],["c","Compare outputs","比较输出"],["copy","Copy the rewrite","复制草稿"],["report","Open experiment report","打开评测报告"],["cli","Run with a model","模型评测说明"]],"listing":"Draft a prompt with the original template variables intact. Plan a train and holdout split and compare paired answers against explicit rules. The three MCP tools use local checks, so they can flag missed cases without a model request. Their scores describe the supplied examples only. The separate CLI can run a live experiment with an explicit endpoint and budget.","quickstart":"Provide a short template or a suite with named cases. Compare saved answers in case order. A missing answer is untested. No network request is needed for the example suite."};
   const { name, version, initial, title, skill } = product;
   const by = (id) => document.getElementById(id);
   const cn = () => document.documentElement.lang.startsWith('zh');
@@ -3199,7 +3199,11 @@ lang();
         say('Offline plugin ZIP', '离线插件包'),
         github + '/releases/download/v' + version + '/' + name + '-plugin-' + version + '.zip',
       ),
-      link(say('Privacy', '隐私说明'), github + '/blob/main/PRIVACY.md'),
+      link(
+        say('Video and cases', '视频与用例'),
+        'https://huaflower2004.github.io/' + name + '/walkthrough/',
+      ),
+      link(say('Privacy', '隐私说明'), 'https://huaflower2004.github.io/' + name + '/privacy/'),
     );
     guide.replaceChildren(
       heading(guide, say('Install plugin', '安装插件')),

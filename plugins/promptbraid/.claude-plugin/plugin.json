@@ -1,6 +1,6 @@
 {
   "name": "promptbraid",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
   "author": {
     "name": "HuaFlower2004",
@@ -18,8 +18,8 @@
   ],
   "icon": "./assets/icon.png",
   "documentationUrl": "https://huaflower2004.github.io/promptbraid/",
-  "supportUrl": "https://github.com/HuaFlower2004/promptbraid/issues",
-  "privacyPolicyUrl": "https://github.com/HuaFlower2004/promptbraid/blob/main/PRIVACY.md",
+  "supportUrl": "https://huaflower2004.github.io/promptbraid/support/",
+  "privacyPolicyUrl": "https://huaflower2004.github.io/promptbraid/privacy/",
   "mcpServers": {
     "promptbraid-tools": {
       "command": "node",

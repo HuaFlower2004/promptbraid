@@ -1,6 +1,6 @@
 {
   "title": "PromptBraid",
-  "short": "Rewrite prompts and evaluate paired answers",
+  "short": "Rewrite and test prompts",
   "skill": "test-prompt",
   "color": "#6B49DB",
   "en": "Refine my prompt without losing variables and show what to test.",
@@ -42,5 +42,7 @@
       "Run with a model",
       "模型评测说明"
     ]
-  ]
+  ],
+  "listing": "Draft a prompt with the original template variables intact. Plan a train and holdout split and compare paired answers against explicit rules. The three MCP tools use local checks, so they can flag missed cases without a model request. Their scores describe the supplied examples only. The separate CLI can run a live experiment with an explicit endpoint and budget.",
+  "quickstart": "Provide a short template or a suite with named cases. Compare saved answers in case order. A missing answer is untested. No network request is needed for the example suite."
 }

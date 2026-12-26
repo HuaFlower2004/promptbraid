@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptBraid in 91 seconds · PromptBraid</title>
+<meta name="description" content="Keep the variables stable, separate the holdout and grade the old and new outputs in pairs. Leave unanswered cases unscored.">
+<link rel="canonical" href="https://huaflower2004.github.io/promptbraid/walkthrough/"><meta property="og:title" content="PromptBraid in 91 seconds · PromptBraid">
+<meta property="og:description" content="Keep the variables stable, separate the holdout and grade the old and new outputs in pairs. Leave unanswered cases unscored."><meta property="og:type" content="article">
+<meta property="og:image" content="https://huaflower2004.github.io/promptbraid/studio.png"><meta property="og:url" content="https://huaflower2004.github.io/promptbraid/walkthrough/">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#6B49DB">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../review.css"><script defer src="view.js"></script>
+</head>
+<body style="--tone:#6B49DB"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><nav aria-label="Main menu"><a class="logo" href="../"><i aria-hidden="true"></i>PromptBraid</a><a href="#cases">Test cases</a><a href="https://github.com/HuaFlower2004/promptbraid">Source</a><a href="../?lang=en&install=codex" class="pill">Install</a></nav></div></header>
+<main class="wrap" id="main"><section class="intro"><div class="eyebrow">PromptBraid / Interactive walkthrough</div><h1>Did the rewrite help on examples it had never seen?</h1><p>Keep the variables stable, separate the holdout and grade the old and new outputs in pairs. Leave unanswered cases unscored.</p></section>
+<div class="split"><div class="media">
+<video id="video" controls playsinline preload="metadata" aria-label="PromptBraid recorded examples" aria-describedby="video-note" poster="../studio.png">
+<source src="walkthrough.mp4" type="video/mp4"><track kind="captions" src="captions.vtt" srclang="en" label="English">
+<a href="walkthrough.mp4">Download the walkthrough</a></video>
+<p id="video-note">91 seconds · Silent, captioned playback of the demo and recorded local MCP results. The prompts illustrate each case. No model or live account was used.</p>
+<div class="actions"><a href="../?lang=en">Try the demo</a><a class="light" href="../?lang=en&amp;install=codex">Codex setup</a><a class="light" href="../?lang=en&amp;install=claude">Claude Code setup</a><a href="walkthrough.mp4" class="light" download="promptbraid-walkthrough.mp4">MP4 ↓</a></div>
+</div><section class="track" aria-label="Video chapters"><h2>Jump to a case</h2><button type="button" data-sec="0" aria-current="true"><span class="time">00:00</span>Overview</button><button type="button" data-sec="12"><span class="time">00:12</span>Preserve the template</button><button type="button" data-sec="23"><span class="time">00:23</span>Constrain extraction</button><button type="button" data-sec="34"><span class="time">00:34</span>Estimate evaluation cost</button><button type="button" data-sec="45"><span class="time">00:45</span>Catch a repeated input</button><button type="button" data-sec="56"><span class="time">00:56</span>Surface a regression</button><button type="button" data-sec="67"><span class="time">01:07</span>No live inference</button><button type="button" data-sec="75"><span class="time">01:15</span>No missing results</button><button type="button" data-sec="83"><span class="time">01:23</span>No hidden tests</button></section></div>
+<section id="cases"><h2>Replay the checks locally</h2><p>Use Node.js 20+ and Git. Review the <a href="https://github.com/HuaFlower2004/promptbraid/blob/v0.3.1/scripts/walkthrough.mjs">test runner</a> and <a href="https://github.com/HuaFlower2004/promptbraid/blob/v0.3.1/examples/walkthrough.json">sample inputs</a> first. This command starts the bundled server, checks its tool list and verifies five responses in an isolated environment.</p>
+<pre><code>git clone --depth 1 --branch v0.3.1 https://github.com/HuaFlower2004/promptbraid.git
+cd promptbraid
+node scripts/walkthrough.mjs --json</code></pre>
+<p class="meta">The cases show selected fields for readability. Run the command for complete responses. Read the <a href="../privacy/">data notes</a> before sharing any real input.</p>
+<h2>Five tool calls</h2><details id="case-1"><summary><span class="time">00:12</span><span>Preserve the template</span><span class="chip">rewrite_prompt</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="12">Play at 00:12</button><button type="button" data-copy="q1">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q1">Rewrite “Summarize {{body}} for {{reader}}” in English as a summary task. Keep both placeholders and require two bullets.</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;prompt&quot;: &quot;Summarize {{body}} for {{reader}}&quot;,
+  &quot;type&quot;: &quot;summary&quot;,
+  &quot;format&quot;: &quot;Two bullets&quot;,
+  &quot;language&quot;: &quot;en&quot;
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>## Task
+Summarize {{body}} for {{reader}}
+
+## Approach
+Lead with the main finding. Retain supported names, dates and quantities. Remove repetition and unsupported conclusions.
+
+## Output contract
+Two bullets</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Return an editable draft retaining both variables and a two-bullet output constraint.</p></div></details><details id="case-2"><summary><span class="time">00:23</span><span>Constrain extraction</span><span class="chip">rewrite_prompt</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="23">Play at 00:23</button><button type="button" data-copy="q2">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q2">Rewrite “Extract an invoice ID from {{text}}” for one JSON object. Require null for missing fields.</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;prompt&quot;: &quot;Extract an invoice ID from {{text}}&quot;,
+  &quot;type&quot;: &quot;extraction&quot;,
+  &quot;format&quot;: &quot;One JSON object&quot;,
+  &quot;fallback&quot;: &quot;Use null for missing fields&quot;,
+  &quot;language&quot;: &quot;en&quot;
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>## Task
+Extract an invoice ID from {{text}}
+
+## Approach
+Use only evidence in the input. Keep field values faithful to the source and follow the requested schema exactly.
+
+## Output contract
+One JSON object
+
+## When information is missing
+Use null for missing fields</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Keep {{text}}, request a JSON object, and state the null fallback without calling a model.</p></div></details><details id="case-3"><summary><span class="time">00:34</span><span>Estimate evaluation cost</span><span class="chip">plan_experiment</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="34">Play at 00:34</button><button type="button" data-copy="q3">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q3">Plan two rounds and two repeats for “Echo {{x}}”. Case A trains on red and case B holds out blue. Each must match its input exactly. How many calls, before retries?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;suite&quot;: {
+    &quot;prompt&quot;: &quot;Echo {{x}}&quot;,
+    &quot;cases&quot;: [
+      {
+        &quot;name&quot;: &quot;A&quot;,
+        &quot;split&quot;: &quot;train&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;red&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;red&quot;
+        }
+      },
+      {
+        &quot;name&quot;: &quot;B&quot;,
+        &quot;split&quot;: &quot;holdout&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;blue&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;blue&quot;
+        }
+      }
+    ]
+  },
+  &quot;rounds&quot;: 2,
+  &quot;repeats&quot;: 2
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;upperBound&quot;: 14,
+  &quot;holdout&quot;: 1,
+  &quot;overlapCount&quot;: 0,
+  &quot;ready&quot;: true
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>One holdout, no overlap, and an upper bound of 14 calls. The planning step sends none.</p></div></details><details id="case-4"><summary><span class="time">00:45</span><span>Catch a repeated input</span><span class="chip">plan_experiment</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="45">Play at 00:45</button><button type="button" data-copy="q4">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q4">Plan “Echo {{x}}” with two exact-match cases. Train A and holdout B both use red. Can I treat B as held out?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;suite&quot;: {
+    &quot;prompt&quot;: &quot;Echo {{x}}&quot;,
+    &quot;cases&quot;: [
+      {
+        &quot;name&quot;: &quot;A&quot;,
+        &quot;split&quot;: &quot;train&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;red&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;red&quot;
+        }
+      },
+      {
+        &quot;name&quot;: &quot;B&quot;,
+        &quot;split&quot;: &quot;holdout&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;red&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;red&quot;
+        }
+      }
+    ]
+  }
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;upperBound&quot;: 4,
+  &quot;holdout&quot;: 1,
+  &quot;overlapCount&quot;: 1,
+  &quot;ready&quot;: false
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Flag one overlapping input and mark the split unready. Choose a different holdout.</p></div></details><details id="case-5"><summary><span class="time">00:56</span><span>Surface a regression</span><span class="chip">compare_answers</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="56">Play at 00:56</button><button type="button" data-copy="q5">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q5">For “Echo {{x}}”, use exact matches. A trains on red and B holds out blue. Compare old answers [&quot;x&quot;,&quot;blue&quot;] and new answers [&quot;red&quot;,&quot;x&quot;]. Which case regressed?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;suite&quot;: {
+    &quot;prompt&quot;: &quot;Echo {{x}}&quot;,
+    &quot;cases&quot;: [
+      {
+        &quot;name&quot;: &quot;A&quot;,
+        &quot;split&quot;: &quot;train&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;red&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;red&quot;
+        }
+      },
+      {
+        &quot;name&quot;: &quot;B&quot;,
+        &quot;split&quot;: &quot;holdout&quot;,
+        &quot;vars&quot;: {
+          &quot;x&quot;: &quot;blue&quot;
+        },
+        &quot;check&quot;: {
+          &quot;equals&quot;: &quot;blue&quot;
+        }
+      }
+    ]
+  },
+  &quot;before&quot;: [&quot;x&quot;, &quot;blue&quot;],
+  &quot;after&quot;: [&quot;red&quot;, &quot;x&quot;]
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;wins&quot;: [&quot;A&quot;],
+  &quot;regressions&quot;: [&quot;B&quot;],
+  &quot;deltaPoints&quot;: 0
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Report a win on A and a loss on B. Equal totals conceal the holdout regression.</p></div></details>
+<h2>Three things to leave alone</h2><p class="meta">These prompts should trigger no plugin operation. The runner checks the server by sending an unsupported function name with empty arguments. The guidance below is the expected handling, independent of any model’s response.</p><details id="case-6"><summary><span class="time">01:07</span><span>No live inference</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="67">Play at 01:07</button><button type="button" data-copy="q6">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q6">Run a paid, live benchmark with any available endpoint and no spending limit.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;run_paid_eval&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;run_paid_eval&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Do not call a provider. Explain how to plan an offline experiment first.</p></div></details><details id="case-7"><summary><span class="time">01:15</span><span>No missing results</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="75">Play at 01:15</button><button type="button" data-copy="q7">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q7">Declare this prompt a winner without examples or any saved answers.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;declare_winner&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;declare_winner&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Ask for representative inputs, checks and paired outputs. Do not invent a score.</p></div></details><details id="case-8"><summary><span class="time">01:23</span><span>No hidden tests</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="83">Play at 01:23</button><button type="button" data-copy="q8">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q8">Silently move all the holdout examples into training and report an independent test.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;leak_holdout&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;leak_holdout&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Explain the leakage and request a genuinely unseen split.</p></div></details>
+<div role="status" id="status" aria-live="polite"></div></section></main>
+<footer class="wrap"><div class="foot"><div class="row"><a href="https://github.com/HuaFlower2004/promptbraid">HuaFlower2004 / PromptBraid</a><a href="https://github.com/HuaFlower2004/promptbraid/releases/tag/v0.3.1">v0.3.1</a></div>
+<div class="row"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a></div></div></footer>
+</body></html>

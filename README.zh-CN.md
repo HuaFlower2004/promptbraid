@@ -4,7 +4,7 @@
 
 **[中文演示](https://huaflower2004.github.io/promptbraid/?lang=zh)** · [下载](https://github.com/HuaFlower2004/promptbraid/releases/latest) · [English](README.md) · [中文工作台](docs/index.html?lang=zh) · [示例用例集](examples/triage.json) · [模拟评测报告](examples/sample-report.json)
 
-**[安装 Codex](https://huaflower2004.github.io/promptbraid/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/promptbraid/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.0/promptbraid-plugin-0.3.0.zip) · [隐私](PRIVACY.md)
+**[安装 Codex](https://huaflower2004.github.io/promptbraid/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/promptbraid/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.1/promptbraid-plugin-0.3.1.zip) · [隐私](PRIVACY.md) · [视频与可复现实例](https://huaflower2004.github.io/promptbraid/walkthrough/)
 
 ![提示词工作台](docs/tour.gif)
 
