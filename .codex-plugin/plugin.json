@@ -1,0 +1,43 @@
+{
+  "name": "promptbraid",
+  "version": "0.3.0",
+  "description": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
+  "author": {
+    "name": "HuaFlower2004",
+    "url": "https://github.com/HuaFlower2004"
+  },
+  "homepage": "https://huaflower2004.github.io/promptbraid/",
+  "repository": "https://github.com/HuaFlower2004/promptbraid",
+  "license": "MIT",
+  "keywords": [
+    "prompt-engineering",
+    "evals",
+    "llm",
+    "prompts",
+    "ollama"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "interface": {
+    "displayName": "PromptBraid",
+    "shortDescription": "Rewrite prompts and evaluate paired answers",
+    "longDescription": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
+    "developerName": "HuaFlower2004",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://huaflower2004.github.io/promptbraid/",
+    "privacyPolicyURL": "https://github.com/HuaFlower2004/promptbraid/blob/main/PRIVACY.md",
+    "defaultPrompt": [
+      "Refine my prompt without losing variables and show what to test.",
+      "保留全部模板变量，优化提示词并设计验收用例。"
+    ],
+    "brandColor": "#6B49DB",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "screenshots": [
+      "./docs/studio.png"
+    ]
+  }
+}

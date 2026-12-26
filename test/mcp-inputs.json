@@ -1,0 +1,61 @@
+[
+  [
+    "rewrite_prompt",
+    {
+      "prompt": "Summarize\n{{body}}",
+      "type": "summary"
+    },
+    "type",
+    "summary"
+  ],
+  [
+    "plan_experiment",
+    {
+      "suite": {
+        "prompt": "Say {{x}}",
+        "cases": [
+          {
+            "name": "test",
+            "split": "train",
+            "vars": {
+              "x": "yes"
+            },
+            "check": {
+              "equals": "yes"
+            }
+          }
+        ]
+      }
+    },
+    "upperBound",
+    2
+  ],
+  [
+    "compare_answers",
+    {
+      "suite": {
+        "prompt": "Say {{x}}",
+        "cases": [
+          {
+            "name": "test",
+            "split": "train",
+            "vars": {
+              "x": "yes"
+            },
+            "check": {
+              "equals": "yes"
+            }
+          }
+        ]
+      },
+      "before": [
+        "no"
+      ],
+      "after": [
+        "yes"
+      ]
+    },
+    "complete",
+    true
+  ]
+]

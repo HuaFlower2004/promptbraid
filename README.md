@@ -4,7 +4,40 @@
 
 **[Live demo](https://huaflower2004.github.io/promptbraid/)** · [Download](https://github.com/HuaFlower2004/promptbraid/releases/latest) · [简体中文](README.zh-CN.md) · [Browser workspace](docs/index.html) · [Example suite](examples/triage.json) · [Synthetic report](examples/sample-report.json)
 
+**[Install for Codex](https://huaflower2004.github.io/promptbraid/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/promptbraid/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.0/promptbraid-plugin-0.3.0.zip) · [Privacy](PRIVACY.md)
+
 ![A ticket classification prompt before and after a rule-based rewrite](docs/tour.gif)
+
+### Use with a coding assistant
+
+This repository is an independent marketplace for one plugin. Use a plugin-enabled client with Git and Node.js 20+ on PATH. Review the source, then run only the two commands for your client. The host may start the bundled read-only MCP process. No extra npm install is needed.
+
+#### Codex CLI
+
+```sh
+codex plugin marketplace add https://github.com/HuaFlower2004/promptbraid.git
+codex plugin add promptbraid@odk-promptbraid
+```
+
+#### Claude Code
+
+```sh
+claude plugin marketplace add https://github.com/HuaFlower2004/promptbraid.git
+claude plugin install promptbraid@odk-promptbraid
+```
+
+Start a new chat and try the matching command.
+
+```text
+Codex   $promptbraid:test-prompt Refine my prompt without losing variables and show what to test.
+Claude  /promptbraid:test-prompt Refine my prompt without losing variables and show what to test.
+```
+
+Rewrite a prompt, plan a bounded experiment or compare two sets of supplied answers. The plugin itself never makes paid model calls. Available tools include `rewrite_prompt` · `plan_experiment` · `compare_answers`.
+
+[Setup, offline install and removal](PLUGIN.md) · [Release notes](CHANGELOG.md)
+
+Press `Ctrl+K` or `⌘K` for quick actions. Toggle Diff for an ordered line comparison. Variables remain highlighted in the draft. Copy always exports the clean candidate. Light and dark themes are available. The host may send tool arguments and replies to its service. Remove sensitive data first.
 
 ## Interrupted runs and release checks
 

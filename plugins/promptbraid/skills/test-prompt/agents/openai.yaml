@@ -1,0 +1,5 @@
+interface:
+  display_name: "PromptBraid"
+  short_description: "Rewrite prompts and evaluate paired answers"
+  brand_color: "#6B49DB"
+  default_prompt: "Use $test-prompt to refine my prompt without losing variables and show what to test."

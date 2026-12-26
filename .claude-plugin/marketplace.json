@@ -1,0 +1,17 @@
+{
+  "name": "odk-promptbraid",
+  "owner": {
+    "name": "HuaFlower2004"
+  },
+  "metadata": {
+    "description": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model."
+  },
+  "plugins": [
+    {
+      "name": "promptbraid",
+      "source": "./plugins/promptbraid",
+      "description": "Optimize prompts with editable rewrites and repeatable regression tests. Compare stored outputs or run a local model.",
+      "category": "development"
+    }
+  ]
+}

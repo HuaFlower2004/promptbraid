@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>PromptBraid · Rewrite and test prompts</title>
     <style>
@@ -677,19 +677,869 @@ dialog pre {
 }
 
     </style>
-  </head>
-  <body>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22768%22%20height%3D%22768%22%20viewBox%3D%220%200%2080%2080%22%3E%0A%20%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2278%22%20height%3D%2278%22%20rx%3D%2219%22%20fill%3D%22%236944D5%22%2F%3E%0A%20%20%20%3Cg%20transform%3D%22translate(14%2014)%22%20color%3D%22%23FCF8FF%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%2010c20%200%2018%2032%2042%2032M5%2026h42M5%2042C25%2042%2023%2010%2047%2010%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><meta name="theme-color" content="#6B49DB"><style>/* Workspace navigation and local plugin onboarding, shared by the two color schemes. */
+.odk-ui {
+  font-family:
+    Inter,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.odk-ui[data-theme='night'] {
+  color-scheme: dark;
+  --surface: #171c26;
+  --muted-ui: #a8b2c5;
+  --fg-ui: #eef1fa;
+  --line-ui: #333d4d;
+  --soft-ui: #212937;
+  --editor-ui: #10151e;
+  --tint-ui: #262c37;
+  --hover-ui: #30394a;
+}
+.odk-ui[data-theme='day'] {
+  color-scheme: light;
+  --surface: #fff;
+  --muted-ui: #586477;
+  --fg-ui: #1f2636;
+  --line-ui: #d9dfea;
+  --soft-ui: #f2f5fb;
+  --editor-ui: #f7f9fd;
+  --tint-ui: #eff3fc;
+  --hover-ui: #e8edf6;
+}
+.odk-ui [hidden] {
+  display: none !important;
+}
+.odk-ui :focus-visible {
+  outline: 3px solid var(--focus-ui);
+  outline-offset: 3px;
+}
+.odk-ui button,
+.odk-ui a,
+.odk-ui select {
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s,
+    border-color 0.16s,
+    transform 0.16s;
+}
+.odk-ui button:not(:disabled):active {
+  transform: translateY(1px);
+}
+.odk-ui button:disabled {
+  cursor: not-allowed;
+}
+.odk-ui .odk-icon {
+  display: inline-block !important;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  vertical-align: middle;
+}
+.odk-ui > header {
+  position: relative;
+  z-index: 1;
+}
+.odk-ui > header > :is(nav, .brand) {
+  max-width: 100%;
+}
+.odk-ui header :is(.brand, .logo) {
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 710;
+  letter-spacing: -0.85px;
+  line-height: 1.2;
+}
+.odk-ui header :is(.brand, .logo):has(img) {
+  display: flex;
+  align-items: center;
+}
+.odk-ui button,
+.odk-ui input:not([type='range']),
+.odk-ui select {
+  font-family: inherit;
+}
+.odk-ui :is(button, select) {
+  line-height: 1.4;
+}
+.odk-ui h1,
+.odk-ui h2,
+.odk-ui h3 {
+  line-height: 1.28;
+}
+.odk-ui:lang(zh) :is(h1, h2, h3) {
+  letter-spacing: 0;
+}
+#odk-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  flex-shrink: 0;
+}
+#odk-controls button {
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  min-width: 35px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+#odk-controls svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transform: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+#odk-controls kbd {
+  font: 12px/1.4 var(--mono, monospace);
+  padding: 2px 5px;
+  border: 1px solid color-mix(in srgb, currentColor 21%, transparent);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+#odk-controls #odk-install {
+  font-weight: 630;
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  padding: 7px 13px;
+}
+#odk-controls button:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+#odk-controls #odk-find {
+  opacity: 0.9;
+}
+#odk-controls #odk-theme {
+  padding: 7px;
+}
+#odk-controls #odk-install svg {
+  width: 18px;
+  height: 18px;
+}
+.odk-ui dialog.odk-dialog {
+  --ink: var(--fg-ui);
+  --gray: var(--muted-ui);
+  margin: auto;
+  box-sizing: border-box;
+  color: var(--fg-ui);
+  background: var(--surface);
+  border: 1px solid var(--line-ui);
+  box-shadow: 0 35px 100px #0004;
+  border-radius: 20px;
+  width: min(570px, 94vw);
+  padding: 24px 26px;
+  max-height: 92dvh;
+  overflow: auto;
+  text-align: left;
+  font:
+    15px/1.56 'Segoe UI',
+    system-ui,
+    sans-serif;
+  scrollbar-width: thin;
+}
+.odk-dialog::backdrop {
+  background: rgba(8, 15, 31, 0.56);
+  backdrop-filter: blur(5px);
+}
+.odk-dialog :is(.odk-title, .odk-name, .odk-links, .odk-hosts, .odk-code) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.odk-dialog .odk-title {
+  justify-content: space-between;
+  margin: 0 0 14px;
+}
+.odk-dialog h2 {
+  font-size: 22px;
+  font-weight: 680;
+  margin: 0;
+  letter-spacing: -0.5px;
+  color: var(--fg-ui);
+}
+.odk-dialog .odk-name {
+  margin: 0 0 10px;
+}
+.odk-dialog .odk-name img {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+}
+.odk-dialog .odk-name span {
+  color: var(--muted-ui);
+  font: 13px var(--mono, monospace);
+}
+.odk-dialog button {
+  cursor: pointer;
+  padding: 8px 12px;
+  background: transparent;
+  border-radius: 8px;
+  border: 1px solid var(--line-ui);
+  color: inherit;
+  font:
+    600 13px/1.4 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+.odk-dialog button:hover,
+.odk-dialog .odk-list .odk-selected {
+  background: var(--hover-ui);
+}
+.odk-dialog .odk-close {
+  font-size: 20px;
+  line-height: 1;
+  padding: 6px 9px;
+  background: var(--soft-ui);
+  border: none;
+}
+.odk-dialog .odk-hosts {
+  padding: 4px;
+  gap: 4px;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: var(--soft-ui);
+}
+.odk-dialog .odk-hosts button {
+  flex: 1;
+  border: none;
+  color: var(--muted-ui);
+  padding: 8px;
+}
+.odk-dialog .odk-hosts button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--focus-ui);
+  box-shadow: 0 1px 5px #0002;
+}
+.odk-dialog .odk-command {
+  margin: 15px 0;
+}
+.odk-dialog .odk-command b {
+  font:
+    600 13px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  white-space: pre-wrap;
+  color: var(--fg-ui);
+}
+.odk-dialog .odk-code {
+  background: var(--editor-ui);
+  border: 1px solid var(--line-ui);
+  color: var(--fg-ui);
+  border-radius: 11px;
+  flex-wrap: nowrap;
+  padding: 9px 10px 9px 14px;
+  margin-top: 6px;
+}
+.odk-dialog .odk-code code {
+  color: inherit;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 13px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  background: none;
+}
+.odk-dialog .odk-code button {
+  color: var(--focus-ui);
+  font-size: 12px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+  min-width: 56px;
+}
+.odk-dialog p,
+.odk-dialog summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-ui);
+  margin: 10px 0;
+}
+.odk-dialog .odk-note {
+  font-size: 12px;
+  border-top: 1px solid var(--line-ui);
+  padding-top: 13px;
+}
+.odk-dialog summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.odk-dialog .odk-links {
+  gap: 15px 18px;
+}
+.odk-dialog .odk-links a {
+  color: var(--focus-ui);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.odk-dialog .odk-links a:hover {
+  text-decoration: underline;
+}
+#odk-search {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line-ui);
+  background: var(--editor-ui);
+  color: var(--fg-ui);
+  font:
+    16px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  padding: 12px 15px;
+  border-radius: 11px;
+}
+.odk-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 3px;
+}
+.odk-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: normal;
+  text-align: left;
+  padding: 10px 14px;
+}
+.odk-list button span {
+  color: var(--muted-ui);
+}
+@media (max-width: 1050px) {
+  #odk-controls kbd {
+    display: none;
+  }
+  .odk-ui > header nav {
+    gap: 7px;
+  }
+}
+@media (max-width: 860px) {
+  #odk-controls #odk-install span {
+    display: none;
+  }
+  #odk-controls button,
+  #odk-controls #odk-install {
+    padding: 6px;
+    min-width: 32px;
+    height: 34px;
+  }
+  #odk-controls {
+    gap: 3px;
+  }
+  .odk-ui .odk-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .odk-ui header :is(.brand, .logo) {
+    font-size: 20px;
+    gap: 7px;
+  }
+}
+@media (max-width: 700px) {
+  .odk-ui > header:not(:has(nav)),
+  .odk-ui > header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    height: auto !important;
+    min-height: 60px;
+    gap: 7px;
+    padding-block: 10px;
+  }
+  .odk-ui > header .spacer {
+    display: none;
+  }
+  .odk-ui header :is(.brand, .logo):has(img) {
+    order: -4;
+    flex: 1 1 auto;
+    flex-basis: auto;
+    gap: 7px;
+    font-size: 19px;
+    width: auto;
+  }
+  #odk-controls {
+    order: -3;
+    margin-left: auto;
+  }
+  .odk-ui #lang {
+    order: -2;
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .odk-ui header nav:has(> button) #lang::after {
+    content: none;
+  }
+  .odk-ui dialog.odk-dialog {
+    padding: 18px 15px;
+  }
+  .odk-dialog .odk-code {
+    padding: 8px 8px 8px 10px;
+    gap: 6px;
+  }
+  .odk-dialog .odk-code code {
+    font-size: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .odk-ui header :is(.brand, .logo):has(img) {
+    font-size: 16px;
+    gap: 5px;
+    letter-spacing: -0.6px;
+  }
+  .odk-ui .odk-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  #odk-controls button,
+  #odk-controls #odk-install {
+    min-width: 26px;
+    padding: 4px;
+  }
+  #odk-controls {
+    gap: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .odk-ui *:not(svg *) {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation-duration: 0s !important;
+  }
+}
+
+.odk-ui.odk-repaint * {
+  transition: none !important;
+}
+
+body.odk-ui {
+  --paper: #f6f6fb;
+  --ink: #201d32;
+  --line: #dfdeea;
+  --gray: #615f77;
+  --purple: #6442ce;
+  --focus-ui: #6040c3;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  --lavender: #f3f0ff;
+  --violet: #5430bf;
+  --stroke: #dbd3f5;
+  background: radial-gradient(75% 60% at 70% -25%, #eae5ff, transparent), var(--paper);
+  min-height: 100vh;
+}
+.odk-ui[data-theme='night'] {
+  --paper: #13141e;
+  --ink: #f0edf9;
+  --line: #343447;
+  --gray: #b4b1cd;
+  --purple: #7154dc;
+  --focus-ui: #b8a4ff;
+  --violet: #c9b5ff;
+  --lavender: #242238;
+  --stroke: #494263;
+  --surface: #1b1c29;
+  --editor-ui: #151621;
+  --soft-ui: #292a3d;
+  background: radial-gradient(70% 60% at 75% -18%, #27233f, transparent), var(--paper);
+}
+.odk-ui :is(nav, main) {
+  width: min(1180px, 93%);
+}
+.odk-ui header {
+  background: var(--surface);
+}
+.odk-ui nav {
+  height: 72px;
+}
+.odk-ui button,
+.odk-ui select {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.odk-ui :is(button, select):hover {
+  background: var(--soft-ui);
+}
+.odk-ui button.dark {
+  background: var(--purple);
+  color: white;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 4px #32246715;
+}
+.odk-ui button.dark:hover {
+  background: #5130ba;
+}
+.odk-ui button.plain {
+  border-color: transparent;
+  background: none;
+  color: var(--gray);
+}
+.odk-ui .tabs {
+  gap: 6px;
+  position: relative;
+  margin: 24px 0 21px;
+}
+.odk-ui .tabs button {
+  padding: 9px 16px;
+  font-size: 14px;
+  color: var(--gray);
+  background: none;
+  border-color: transparent;
+  gap: 9px;
+}
+.odk-ui .tabs button:hover {
+  background: var(--soft-ui);
+}
+.odk-ui .tabs button[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--violet);
+  box-shadow: 0 2px 6px #2a19470b;
+}
+.odk-ui .tabs button span {
+  background: var(--line);
+  color: var(--gray);
+}
+.odk-ui .tabs [aria-pressed='true'] span {
+  background: var(--purple);
+  color: #fff;
+}
+.odk-ui .offline {
+  color: var(--gray);
+}
+.odk-ui section,
+.odk-ui dialog:not(.odk-dialog) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 4px #1e123d08,
+    0 12px 32px #37217704;
+}
+.odk-ui section {
+  padding: 23px 25px;
+  border-radius: 17px;
+}
+.odk-ui h2 {
+  font-size: 19px;
+  font-weight: 660;
+}
+.odk-ui .panes {
+  gap: 22px;
+}
+.odk-ui .panes > section > .title h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.odk-ui .panes > section > .title h2:before {
+  content: 'A';
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  color: var(--muted-ui);
+  background: var(--soft-ui);
+  border: 1px solid var(--line);
+  font: 600 15px var(--mono);
+}
+.odk-ui .panes > .result > .title h2:before {
+  content: 'B';
+  border: 1px solid var(--stroke);
+  background: var(--lavender);
+  color: var(--violet);
+}
+.odk-ui textarea,
+.odk-ui pre,
+.odk-ui .caseTools input,
+.odk-ui #caseName {
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--editor-ui);
+  border-color: var(--line);
+  line-height: 1.65;
+}
+.odk-ui textarea:focus {
+  outline: 0;
+  border-color: var(--focus-ui);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ui) 15%, transparent);
+}
+.odk-ui textarea::placeholder {
+  color: var(--gray);
+}
+.odk-ui #original {
+  min-height: 154px;
+}
+.odk-ui .small {
+  font-family: inherit;
+}
+.odk-ui label {
+  font-weight: 580;
+}
+.odk-ui section.result {
+  border-color: var(--stroke);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--lavender) 64%, var(--surface)),
+    var(--surface)
+  );
+}
+.odk-ui #candidate {
+  line-height: 1.59;
+  font: 14px/1.57 var(--mono);
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--stroke);
+  padding: 17px 20px;
+}
+.odk-ui #candidate strong {
+  color: var(--violet);
+  font:
+    650 15px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+.odk-ui #candidate mark {
+  font-family: var(--mono);
+  background: var(--lavender);
+  color: var(--violet);
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+.odk-ui #candidate .delta-line {
+  display: block;
+  white-space: pre-wrap;
+  background: #e7f8f1;
+  color: #15573d;
+  border-left: 3px solid #269466;
+  padding: 3px 7px;
+}
+.odk-ui #candidate .delta-line.cut {
+  color: #942039;
+  background: #fff0f1;
+  border-color: #ce536c;
+}
+.odk-ui #candidate .delta-line.same {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+.odk-ui[data-theme='night'] #candidate .delta-line.grow {
+  background: #103c31;
+  color: #a5ebd3;
+}
+.odk-ui[data-theme='night'] #candidate .delta-line.cut {
+  background: #482233;
+  color: #ffbcc9;
+}
+.odk-ui .meta {
+  font-size: 12px;
+  color: var(--gray);
+}
+.odk-ui #changes {
+  line-height: 1.8;
+}
+.odk-ui .checks label {
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 500;
+}
+.odk-ui .result .title button {
+  background: var(--surface);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-size: 12px;
+  padding: 8px 11px;
+}
+.odk-ui .result .title .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.odk-ui .result .title {
+  flex-wrap: wrap;
+}
+.odk-ui .result .title h2 {
+  min-height: 35px;
+}
+.odk-ui #compareDraft[aria-pressed='true'] {
+  background: var(--purple);
+  color: #fff;
+}
+.odk-ui .result .title button:hover {
+  border-color: var(--focus-ui);
+}
+.odk-ui .diagnostics {
+  margin-top: 20px;
+}
+.odk-ui #flags span {
+  background: #fff2dc;
+  color: #794000;
+  border: 1px solid #f2ddb6;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.odk-ui #flags span.ok {
+  background: #dbf5eb;
+  color: #155e48;
+  border-color: #bce7d6;
+}
+.odk-ui[data-theme='night'] #flags span:not(.ok) {
+  background: #3a3025;
+  color: #ffd595;
+  border-color: #655130;
+}
+.odk-ui #notice,
+.odk-ui #estimate,
+.odk-ui .scores span,
+.odk-ui #analysis .variant {
+  background: var(--lavender);
+  color: var(--violet);
+  border: 1px solid var(--stroke);
+}
+.odk-ui #casesPage details,
+.odk-ui .caseLine span,
+.odk-ui .caseLine small,
+.odk-ui summary,
+.odk-ui .outcome {
+  color: var(--gray);
+}
+.odk-ui .caseLine {
+  border-color: var(--line);
+}
+.odk-ui .caseLine span {
+  color: var(--violet);
+  background: var(--lavender);
+  text-align: center;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.odk-ui[data-theme='night'] :is(#error, #caseError, #invalid, .outcome.fail, #estimate.warning) {
+  color: #ffb5bb;
+}
+.odk-ui[data-theme='night'] .outcome.pass {
+  color: #7ee9c5;
+}
+.odk-ui dialog:not(.odk-dialog) {
+  color: var(--ink);
+}
+@media (max-width: 1050px) {
+  .odk-ui .result .title {
+    align-items: flex-start;
+  }
+  .odk-ui .panes > section {
+    padding: 18px;
+  }
+  .odk-ui .title button {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 700px) {
+  .odk-ui .tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 17px 0;
+  }
+  .odk-ui .tabs button {
+    padding: 8px 7px;
+    font-size: 13px;
+  }
+  .odk-ui .panes {
+    gap: 15px;
+  }
+  .odk-ui section {
+    padding: 16px;
+  }
+  .odk-ui #sample {
+    margin-left: auto;
+  }
+  .odk-ui .title .row {
+    flex-wrap: wrap;
+  }
+  .odk-ui #candidate {
+    padding: 12px 14px;
+  }
+}
+@media (max-width: 550px) {
+  .odk-ui header nav:after {
+    content: '';
+    order: -1;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .odk-ui #sample {
+    margin-left: 0;
+  }
+  .odk-ui #reset,
+  .odk-ui #sample {
+    flex: 1;
+  }
+  .odk-ui #cli {
+    display: inline-flex;
+  }
+  .odk-ui .title {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 380px) {
+  .odk-ui .tabs button {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .odk-ui .result .row {
+    gap: 6px;
+  }
+  .odk-ui .result .title .row button {
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+</style></head>
+  <body class="odk-ui" data-theme="day" data-product="promptbraid">
     <header>
       <nav>
-        <div class="brand">
-          <svg viewBox="0 0 38 38">
-            <path d="M5 7c16 0 12 24 28 24M5 19h28M5 31C21 31 17 7 33 7" />
-          </svg>
+        <div class="brand"><img class="odk-icon" alt="" width="35" height="35" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22768%22%20height%3D%22768%22%20viewBox%3D%220%200%2080%2080%22%3E%0A%20%20%20%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2278%22%20height%3D%2278%22%20rx%3D%2219%22%20fill%3D%22%236944D5%22%2F%3E%0A%20%20%20%3Cg%20transform%3D%22translate(14%2014)%22%20color%3D%22%23FCF8FF%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%2010c20%200%2018%2032%2042%2032M5%2026h42M5%2042C25%2042%2023%2010%2047%2010%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
           PromptBraid
         </div>
         <div class="spacer"></div>
         <button class="plain" id="cli">CLI</button>
-        <button class="plain" id="lang">中文</button>
+        <div id="odk-controls">
+ <button type="button" id="odk-find" aria-label="Command menu" aria-keyshortcuts="Control+k Meta+k">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><kbd>Ctrl K</kbd></button>
+ <button type="button" id="odk-theme" aria-label="Change appearance"></button>
+ <button type="button" id="odk-install" aria-haspopup="dialog">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5m6-5v5M6 9h12v3a6 6 0 0 1-12 0V9zm6 9v3"/></svg><span>Install plugin</span>
+ </button></div><button class="plain" id="lang">中文</button>
         <button id="sample" data-zh="加载示例">Load sample</button>
         <button class="dark" id="reset" data-zh="新建">New prompt</button>
       </nav>
@@ -768,6 +1618,7 @@ dialog pre {
               <h2 data-zh="优化草稿">Proposed rewrite</h2>
               <div class="row">
                 <button id="edit" data-zh="编辑或粘贴">Edit or paste</button>
+                <button id="compareDraft" aria-pressed="false" data-zh="看改动">Diff</button>
                 <button id="download" data-zh="保存 .md">Save .md</button>
               </div>
             </div>
@@ -1417,6 +2268,53 @@ function resetAnswers() {
   answers = null;
   synthetic = false;
 }
+function draftView(value, original) {
+  const root = $('candidate');
+  if ($('compareDraft').getAttribute('aria-pressed') === 'true') {
+    // Use an ordered line diff for short prompts; avoid quadratic allocation
+    // for a large paste and show the full replacement instead.
+    const a = original.split('\n'),
+      b = value.split('\n');
+    const show = (line, cls, mark) =>
+      root.append(Object.assign(node('span', mark + line), { className: 'delta-line ' + cls }));
+    if (a.length * b.length > 180000 || a.length + b.length > 1600) {
+      show(original, 'cut', '− ');
+      show(value, 'grow', '+ ');
+      return;
+    }
+    const score = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+    for (let i = a.length - 1; i >= 0; i--)
+      for (let j = b.length - 1; j >= 0; j--)
+        score[i][j] =
+          a[i] === b[j] ? 1 + score[i + 1][j + 1] : Math.max(score[i + 1][j], score[i][j + 1]);
+    for (let i = 0, j = 0; i < a.length || j < b.length; ) {
+      if (i < a.length && j < b.length && a[i] === b[j]) {
+        show(a[i++], 'same', '  ');
+        j++;
+      } else if (i < a.length && (j === b.length || score[i + 1][j] >= score[i][j + 1]))
+        show(a[i++], 'cut', '− ');
+      else show(b[j++], 'grow', '+ ');
+    }
+    return;
+  }
+  const lines = value.split('\n');
+  if (lines.length > 1600) {
+    root.textContent = value;
+    return;
+  }
+  for (const [i, line] of lines.entries()) {
+    if (i) root.append('\n');
+    if (line.startsWith('## ')) root.append(node('strong', line));
+    else
+      for (const part of line.split(/(\{\{[^{}]*\}\})/g))
+        root.append(part.startsWith('{{') ? node('mark', part) : document.createTextNode(part));
+  }
+}
+$('compareDraft').onclick = () => {
+  const control = $('compareDraft');
+  control.setAttribute('aria-pressed', control.getAttribute('aria-pressed') !== 'true');
+  refresh();
+};
 function refresh() {
   const value = $('original').value;
   const info = diagnostics(value);
@@ -1449,12 +2347,7 @@ function refresh() {
         ? rewrite(value, controls())
         : { text: validateCandidate(value, custom) };
     draft = result.text;
-    for (const line of draft.split('\n')) {
-      $('candidate').append(
-        line.startsWith('## ') ? node('strong', line) : document.createTextNode(line),
-        '\n',
-      );
-    }
+    draftView(draft, value);
     const delta = diagnostics(draft).bytes - info.bytes;
     $('changes').textContent =
       custom !== undefined
@@ -1474,7 +2367,7 @@ function refresh() {
       : tr('Enter a prompt to get started.', '输入提示词即可生成草稿。');
     $('changes').textContent = '';
   }
-  for (const id of ['download', 'copy', 'next']) $(id).disabled = !draft;
+  for (const id of ['download', 'copy', 'next', 'compareDraft']) $(id).disabled = !draft;
 }
 function loadSuite(input, example = false) {
   const s = validateSuite(input);
@@ -1721,6 +2614,7 @@ $('copy').onclick = async () => {
     await navigator.clipboard.writeText(draft);
     notice(tr('Copied.', '已复制。'));
   } catch {
+    if ($('compareDraft').getAttribute('aria-pressed') === 'true') $('compareDraft').click();
     const r = document.createRange();
     r.selectNodeContents($('candidate'));
     getSelection().removeAllRanges();
@@ -2104,5 +2998,290 @@ loadSuite(examples['triage.json'], true);
 lang();
 
     </script>
-  </body>
+  <script type="module">// Only the selected color scheme is remembered. Install commands are text.
+(() => {
+  const product = {"name":"promptbraid","version":"0.3.0","initial":"day","title":"PromptBraid","short":"Rewrite prompts and evaluate paired answers","skill":"test-prompt","color":"#6B49DB","en":"Refine my prompt without losing variables and show what to test.","zh":"保留全部模板变量，优化提示词并设计验收用例。","shot":"studio.png","runtime":["core.js","optimize.js","run.js"],"actions":[["a","Edit prompt","编辑提示词"],["b","Manage test cases","编辑测试集"],["c","Compare outputs","比较输出"],["copy","Copy the rewrite","复制草稿"],["report","Open experiment report","打开评测报告"],["cli","Run with a model","模型评测说明"]]};
+  const { name, version, initial, title, skill } = product;
+  const by = (id) => document.getElementById(id);
+  const cn = () => document.documentElement.lang.startsWith('zh');
+  const say = (en, zh) => (cn() ? zh : en);
+  const make = (tag, txt, cls) => {
+    const el = document.createElement(tag);
+    if (txt != null) el.textContent = txt;
+    if (cls) el.className = cls;
+    return el;
+  };
+  const github = 'https://github.com/HuaFlower2004/' + name;
+  const packageKey = name + '@odk-' + name;
+  const url = new URL(location.href);
+  const query = url.searchParams;
+  let host = 'codex';
+  const appearance = by('odk-theme');
+  const key = 'opendevkit.appearance.' + name;
+  const valid = (theme) => theme === 'night' || theme === 'day';
+  function setTheme(theme, persist) {
+    if (!valid(theme)) return;
+    document.body.classList.add('odk-repaint');
+    document.body.dataset.theme = theme;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.body.classList.remove('odk-repaint')),
+    );
+    if (persist)
+      try {
+        localStorage.setItem(key, theme);
+      } catch {}
+    const night = theme === 'night';
+    const label = night
+      ? say('Switch to light mode', '切换浅色外观')
+      : say('Switch to dark mode', '切换深色外观');
+    appearance.setAttribute('aria-label', label);
+    appearance.title = label;
+    appearance.innerHTML = night
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>';
+  }
+  function toggle() {
+    setTheme(document.body.dataset.theme === 'night' ? 'day' : 'night', true);
+  }
+  let saved = initial;
+  try {
+    saved = localStorage.getItem(key) || initial;
+  } catch {}
+  setTheme(valid(query.get('theme')) ? query.get('theme') : saved, false);
+  appearance.onclick = toggle;
+  if (/Mac|iPhone|iPad/.test(navigator.platform))
+    by('odk-find').querySelector('kbd').textContent = '⌘ K';
+  function localize() {
+    by('odk-install').querySelector('span').textContent = say('Install plugin', '安装插件');
+    by('odk-install').setAttribute('aria-label', say('Install plugin', '安装插件'));
+    by('odk-install').title = say('Install plugin', '安装插件');
+    by('odk-find').title = say('Find a command', '搜索操作');
+    by('odk-find').setAttribute('aria-label', by('odk-find').title);
+    setTheme(document.body.dataset.theme, false);
+  }
+  new MutationObserver(localize).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+  localize();
+  const createDialog = (id) => {
+    const d = make('dialog', null, 'odk-dialog');
+    d.id = id;
+    document.body.append(d);
+    d.addEventListener('click', (e) => {
+      if (e.target === d) {
+        const b = d.getBoundingClientRect();
+        if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+          d.close();
+      }
+    });
+    return d;
+  };
+  const guide = createDialog('odk-guide'),
+    palette = createDialog('odk-palette');
+  function button(label, fn, cls) {
+    const b = make('button', label, cls);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+  function link(label, path) {
+    const a = make('a', label + ' ↗');
+    a.href = path;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  }
+  function heading(d, label) {
+    const h = make('h2', label);
+    h.id = d.id + '-title';
+    d.setAttribute('aria-labelledby', h.id);
+    const row = make('div', null, 'odk-title'),
+      x = button('×', () => d.close(), 'odk-close');
+    x.setAttribute('aria-label', say('Close', '关闭'));
+    row.append(h, x);
+    return row;
+  }
+  function command(label, content) {
+    const item = make('div', null, 'odk-command'),
+      row = make('div', null, 'odk-code');
+    const code = make('code', content);
+    const copy = button(
+      say('Copy', '复制'),
+      async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          copy.textContent = say('Copied', '已复制');
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+          copy.textContent = say('Selected', '已选中');
+        }
+        setTimeout(() => (copy.textContent = say('Copy', '复制')), 2200);
+      },
+      'odk-copy',
+    );
+    copy.setAttribute('aria-label', say('Copy ', '复制') + label);
+    row.append(code, copy);
+    item.append(make('b', label), row);
+    return item;
+  }
+  function showCommands() {
+    const codex = host === 'codex',
+      target = by('odk-steps');
+    const first = (codex ? 'codex' : 'claude') + ' plugin marketplace add ' + github + '.git';
+    const second = (codex ? 'codex plugin add ' : 'claude plugin install ') + packageKey;
+    const example =
+      (codex ? '$' : '/') + name + ':' + skill + ' ' + (cn() ? product.zh : product.en);
+    target.replaceChildren(
+      command(say('1   Add the project marketplace', '1   添加项目市场'), first),
+      command(say('2   Install this plugin', '2   安装插件'), second),
+      command(say('3   Open a new chat and try', '3   打开新会话试用'), example),
+    );
+    const extra = make('details');
+    extra.append(
+      make('summary', say('Check or remove the plugin', '验证或卸载插件')),
+      command(
+        say('Verify', '检查'),
+        codex
+          ? 'codex plugin list --marketplace odk-' + name
+          : 'claude plugin details ' + packageKey,
+      ),
+      command(
+        say('Remove', '卸载'),
+        (codex ? 'codex plugin remove ' : 'claude plugin uninstall ') + packageKey,
+      ),
+    );
+    target.append(extra);
+    for (const b of guide.querySelectorAll('[data-host]'))
+      b.setAttribute('aria-pressed', b.dataset.host === host);
+  }
+  function install(mode = 'codex') {
+    host = mode === 'claude' ? 'claude' : 'codex';
+    const mark = by('odk-install').closest('header').querySelector('.odk-icon').cloneNode(true);
+    const label = make('div', null, 'odk-name');
+    label.append(mark, make('strong', title), make('span', 'v' + version));
+    const intro = make(
+      'p',
+      say(
+        'Choose your client. Run the first two commands in a terminal with Node.js 20+ and Git.',
+        '选择客户端，在装有 Node.js 20+ 和 Git 的终端中依次运行前两条命令。',
+      ),
+    );
+    const selector = make('div', null, 'odk-hosts');
+    for (const [id, title] of [
+      ['codex', 'Codex'],
+      ['claude', 'Claude Code'],
+    ]) {
+      const b = button(title, () => {
+        host = id;
+        showCommands();
+      });
+      b.dataset.host = id;
+      selector.append(b);
+    }
+    const body = make('div');
+    body.id = 'odk-steps';
+    const note = make(
+      'p',
+      say(
+        'Independent GitHub marketplace. The host can start a local, read-only MCP process. No automatic hooks. Review the source before installing.',
+        '独立 GitHub 插件市场。客户端可启动本机只读 MCP 服务，不会安装自动钩子。安装前请核对源码。',
+      ),
+      'odk-note',
+    );
+    const links = make('div', null, 'odk-links');
+    links.append(
+      link('GitHub', github),
+      link(
+        say('Offline plugin ZIP', '离线插件包'),
+        github + '/releases/download/v' + version + '/' + name + '-plugin-' + version + '.zip',
+      ),
+      link(say('Privacy', '隐私说明'), github + '/blob/main/PRIVACY.md'),
+    );
+    guide.replaceChildren(
+      heading(guide, say('Install plugin', '安装插件')),
+      label,
+      intro,
+      selector,
+      body,
+      note,
+      links,
+    );
+    showCommands();
+    guide.showModal();
+    guide.scrollTop = 0;
+    guide.querySelector('[data-host="' + host + '"]').focus({ preventScroll: true });
+  }
+  by('odk-install').onclick = () => install();
+  let index = 0;
+  function menu() {
+    if (document.querySelector('dialog[open]')) return;
+    const input = make('input');
+    input.type = 'search';
+    input.id = 'odk-search';
+    input.placeholder = say('Search commands…', '搜索操作…');
+    input.setAttribute('aria-label', input.placeholder);
+    const list = make('div', null, 'odk-list');
+    const choices = [
+      ...product.actions
+        .filter(([id]) => {
+          const b = by(id);
+          return b && !b.disabled && b.getClientRects().length;
+        })
+        .map(([id, en, zh]) => [say(en, zh), () => by(id).click()]),
+      [say('Install in Codex', '安装到 Codex'), () => install('codex')],
+      [say('Install in Claude Code', '安装到 Claude Code'), () => install('claude')],
+      [say('Toggle light or dark mode', '切换深浅外观'), toggle],
+      [say('Switch to Chinese', '切换成英文'), () => by('lang').click()],
+    ];
+    function choose(i) {
+      if (!list.children.length) return;
+      index = (i + list.children.length) % list.children.length;
+      [...list.children].forEach((b, k) => b.classList.toggle('odk-selected', k === index));
+      list.children[index].scrollIntoView({ block: 'nearest' });
+    }
+    function refresh() {
+      list.replaceChildren();
+      for (const [label, fn] of choices.filter(([label]) =>
+        label.toLowerCase().includes(input.value.toLowerCase().trim()),
+      )) {
+        const b = button(label, () => {
+          palette.close();
+          fn();
+        });
+        b.append(make('span', '↵'));
+        list.append(b);
+      }
+      choose(0);
+    }
+    input.oninput = refresh;
+    input.onkeydown = (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        choose(index + (e.key === 'ArrowDown' ? 1 : -1));
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        list.children[index]?.click();
+      }
+    };
+    palette.replaceChildren(heading(palette, say('Quick actions', '快捷操作')), input, list);
+    palette.showModal();
+    refresh();
+    input.focus();
+  }
+  by('odk-find').onclick = menu;
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.altKey) {
+      event.preventDefault();
+      if (palette.open) palette.close();
+      else menu();
+    }
+  });
+  if (['claude', 'codex'].includes(query.get('install'))) install(query.get('install'));
+})();
+</script></body>
 </html>

@@ -1,5 +1,15 @@
 # PromptBraid release notes
 
+## 0.3.0
+
+Install the plugin from this repository in Codex or Claude Code. The package includes a dedicated skill, 3 read-only local MCP tools and a CLI fallback. [Installation guide](PLUGIN.md)
+
+Toggle Diff for an ordered line comparison. Variables remain highlighted in the draft. Copy always exports the clean candidate. Switch color schemes, search commands with Ctrl+K or ⌘K, and copy the installation steps from the interface.
+
+### 中文更新
+
+新增双客户端独立插件市场、只读 MCP 工具、安装面板、深浅主题和快捷操作。新增逐行差异视图和模板变量高亮，复制时仍然只复制候选文本。
+
 ## 0.2.0
 
 Edit test cases, estimate call budgets, and resume interrupted evaluations. Review paired holdout results, request latency and reported token usage.

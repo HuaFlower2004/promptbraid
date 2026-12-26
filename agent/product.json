@@ -1,0 +1,46 @@
+{
+  "title": "PromptBraid",
+  "short": "Rewrite prompts and evaluate paired answers",
+  "skill": "test-prompt",
+  "color": "#6B49DB",
+  "en": "Refine my prompt without losing variables and show what to test.",
+  "zh": "保留全部模板变量，优化提示词并设计验收用例。",
+  "shot": "studio.png",
+  "runtime": [
+    "core.js",
+    "optimize.js",
+    "run.js"
+  ],
+  "actions": [
+    [
+      "a",
+      "Edit prompt",
+      "编辑提示词"
+    ],
+    [
+      "b",
+      "Manage test cases",
+      "编辑测试集"
+    ],
+    [
+      "c",
+      "Compare outputs",
+      "比较输出"
+    ],
+    [
+      "copy",
+      "Copy the rewrite",
+      "复制草稿"
+    ],
+    [
+      "report",
+      "Open experiment report",
+      "打开评测报告"
+    ],
+    [
+      "cli",
+      "Run with a model",
+      "模型评测说明"
+    ]
+  ]
+}

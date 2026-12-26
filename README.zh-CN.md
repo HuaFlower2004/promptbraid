@@ -4,7 +4,40 @@
 
 **[中文演示](https://huaflower2004.github.io/promptbraid/?lang=zh)** · [下载](https://github.com/HuaFlower2004/promptbraid/releases/latest) · [English](README.md) · [中文工作台](docs/index.html?lang=zh) · [示例用例集](examples/triage.json) · [模拟评测报告](examples/sample-report.json)
 
+**[安装 Codex](https://huaflower2004.github.io/promptbraid/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/promptbraid/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/promptbraid/releases/download/v0.3.0/promptbraid-plugin-0.3.0.zip) · [隐私](PRIVACY.md)
+
 ![提示词工作台](docs/tour.gif)
+
+### 添加到编程助手
+
+每个仓库单独提供一个自建市场。需要支持插件命令的客户端、Git 和 Node.js 20+。安装前请核对来源。**仅运行所用客户端对应的两条命令。** 安装会让客户端按需启动本机只读 MCP 服务，无需额外运行 npm install。
+
+#### Codex CLI
+
+```sh
+codex plugin marketplace add https://github.com/HuaFlower2004/promptbraid.git
+codex plugin add promptbraid@odk-promptbraid
+```
+
+#### Claude Code
+
+```sh
+claude plugin marketplace add https://github.com/HuaFlower2004/promptbraid.git
+claude plugin install promptbraid@odk-promptbraid
+```
+
+打开新会话试试以下请求。
+
+```text
+Codex   $promptbraid:test-prompt 保留全部模板变量，优化提示词并设计验收用例。
+Claude  /promptbraid:test-prompt 保留全部模板变量，优化提示词并设计验收用例。
+```
+
+优化模板、预估调用量、比较已提供的两版输出。插件工具不会发起付费模型调用。 可用工具为 `rewrite_prompt` · `plan_experiment` · `compare_answers`。
+
+[安装、离线使用与卸载说明](PLUGIN.md) · [界面与插件更新](CHANGELOG.md)
+
+按 `Ctrl+K` 或 `⌘K` 搜索操作。新增逐行差异视图和模板变量高亮，复制时仍然只复制候选文本。 可切换深浅主题。已安装的助手可能将工具参数与结果传给自身服务，请先移除敏感数据。
 
 ## 断点续跑与验收
 

@@ -52,6 +52,53 @@ function resetAnswers() {
   answers = null;
   synthetic = false;
 }
+function draftView(value, original) {
+  const root = $('candidate');
+  if ($('compareDraft').getAttribute('aria-pressed') === 'true') {
+    // Use an ordered line diff for short prompts; avoid quadratic allocation
+    // for a large paste and show the full replacement instead.
+    const a = original.split('\n'),
+      b = value.split('\n');
+    const show = (line, cls, mark) =>
+      root.append(Object.assign(node('span', mark + line), { className: 'delta-line ' + cls }));
+    if (a.length * b.length > 180000 || a.length + b.length > 1600) {
+      show(original, 'cut', '− ');
+      show(value, 'grow', '+ ');
+      return;
+    }
+    const score = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+    for (let i = a.length - 1; i >= 0; i--)
+      for (let j = b.length - 1; j >= 0; j--)
+        score[i][j] =
+          a[i] === b[j] ? 1 + score[i + 1][j + 1] : Math.max(score[i + 1][j], score[i][j + 1]);
+    for (let i = 0, j = 0; i < a.length || j < b.length; ) {
+      if (i < a.length && j < b.length && a[i] === b[j]) {
+        show(a[i++], 'same', '  ');
+        j++;
+      } else if (i < a.length && (j === b.length || score[i + 1][j] >= score[i][j + 1]))
+        show(a[i++], 'cut', '− ');
+      else show(b[j++], 'grow', '+ ');
+    }
+    return;
+  }
+  const lines = value.split('\n');
+  if (lines.length > 1600) {
+    root.textContent = value;
+    return;
+  }
+  for (const [i, line] of lines.entries()) {
+    if (i) root.append('\n');
+    if (line.startsWith('## ')) root.append(node('strong', line));
+    else
+      for (const part of line.split(/(\{\{[^{}]*\}\})/g))
+        root.append(part.startsWith('{{') ? node('mark', part) : document.createTextNode(part));
+  }
+}
+$('compareDraft').onclick = () => {
+  const control = $('compareDraft');
+  control.setAttribute('aria-pressed', control.getAttribute('aria-pressed') !== 'true');
+  refresh();
+};
 function refresh() {
   const value = $('original').value;
   const info = diagnostics(value);
@@ -84,12 +131,7 @@ function refresh() {
         ? rewrite(value, controls())
         : { text: validateCandidate(value, custom) };
     draft = result.text;
-    for (const line of draft.split('\n')) {
-      $('candidate').append(
-        line.startsWith('## ') ? node('strong', line) : document.createTextNode(line),
-        '\n',
-      );
-    }
+    draftView(draft, value);
     const delta = diagnostics(draft).bytes - info.bytes;
     $('changes').textContent =
       custom !== undefined
@@ -109,7 +151,7 @@ function refresh() {
       : tr('Enter a prompt to get started.', '输入提示词即可生成草稿。');
     $('changes').textContent = '';
   }
-  for (const id of ['download', 'copy', 'next']) $(id).disabled = !draft;
+  for (const id of ['download', 'copy', 'next', 'compareDraft']) $(id).disabled = !draft;
 }
 function loadSuite(input, example = false) {
   const s = validateSuite(input);
@@ -356,6 +398,7 @@ $('copy').onclick = async () => {
     await navigator.clipboard.writeText(draft);
     notice(tr('Copied.', '已复制。'));
   } catch {
+    if ($('compareDraft').getAttribute('aria-pressed') === 'true') $('compareDraft').click();
     const r = document.createRange();
     r.selectNodeContents($('candidate'));
     getSelection().removeAllRanges();
